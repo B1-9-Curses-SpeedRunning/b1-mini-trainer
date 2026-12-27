@@ -1,0 +1,252 @@
+// Microsoft Visual C++ generated resource script.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "winres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// 中文(简体，中国) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_CHS)
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+#ifdef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// TEXTINCLUDE
+//
+
+1 TEXTINCLUDE
+BEGIN
+    "resource.h\0"
+END
+
+2 TEXTINCLUDE
+BEGIN
+    "#include ""winres.h""\r\n"
+    "\0"
+END
+
+3 TEXTINCLUDE
+BEGIN
+    "\r\n"
+    "\0"
+END
+
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Dialog
+//
+
+IDD_DIALOG1 DIALOGEX 0, 0, 437, 279
+STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_MINIMIZEBOX | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "小风灵v0.4.0"
+MENU IDR_MAIN_MENU
+FONT 10, "Microsoft Sans Serif", 400, 0, 0x0
+BEGIN
+    CTEXT           "Static",IDC_ATK_BASE_KJJ,176,66,64,8,SS_NOTIFY
+    CONTROL         "Check1",IDC_ATK_BASE_KG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,275,65,39,10
+    CTEXT           "Static",IDC_MAXHP_KJJ,176,136,64,8,SS_NOTIFY
+    CONTROL         "Check1",IDC_MAXHP_KG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,275,135,39,10
+    CTEXT           "Static",IDC_SZGROUP_KJJ,176,220,64,8,SS_NOTIFY
+    CONTROL         "Check1",IDC_SZGROUP_KG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,275,219,39,10
+    CTEXT           "Static",IDC_INFHP_KJJ,176,89,64,8,SS_NOTIFY
+    CONTROL         "Check1",IDC_INFHP_KG,"Button",BS_AUTOCHECKBOX | WS_TABSTOP,275,88,39,10
+    CTEXT           "Static",IDC_GUNSHI_KJJ,176,158,64,8,SS_NOTIFY
+    PUSHBUTTON      "",IDC_GUNSHI_BTN,273,154,24,14
+    CTEXT           "Static",IDC_NEW_FEATURE_KJJ,176,42,64,8,SS_NOTIFY
+    PUSHBUTTON      "",IDC_NEW_FEATURE_BTN,273,37,24,14
+    PUSHBUTTON      "保存",IDC_BTN_SAVE_VALUES,257,10,50,14
+    COMBOBOX        IDC_COMBO_SAVE_NAME,321,11,78,249,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    CTEXT           "加速",IDC_STATIC,149,42,30,10
+    CTEXT           "攻击力",IDC_STATIC,150,66,30,10
+    CTEXT           "无限血",IDC_STATIC,150,89,30,10
+    CTEXT           "血上限",IDC_STATIC,150,135,30,10
+    CTEXT           "棍势 ",IDC_STATIC,150,158,30,10
+    CTEXT           "寒",IDC_STATIC,150,191,30,10
+    CTEXT           "火",IDC_STATIC,150,210,30,10
+    CTEXT           "毒",IDC_STATIC,149,230,30,10
+    CTEXT           "雷",IDC_STATIC,149,250,30,10
+    PUSHBUTTON      "删除",IDC_BTN_DELETE_VALUES,196,10,50,14
+    EDITTEXT        IDC_ASCII_ART_DISPLAY,13,14,130,167,ES_MULTILINE | ES_AUTOHSCROLL | ES_READONLY | NOT WS_BORDER
+    LTEXT           "黑神话悟空数值显示MOD小风灵",IDC_STATIC,12,264,107,8
+    EDITTEXT        IDC_WebTEXT_EDIT,12,193,127,46,ES_MULTILINE | ES_READONLY | NOT WS_BORDER
+    PUSHBUTTON      "默键",IDC_BTN_RESET_NEWFEATURE,241,38,21,13
+    PUSHBUTTON      "默键",IDC_BTN_RESET_ATKBASE,241,63,21,13
+    PUSHBUTTON      "默键",IDC_BTN_RESET_INFHP,241,86,21,13
+    PUSHBUTTON      "默键",IDC_BTN_RESET_MAXHP,241,133,21,13
+    PUSHBUTTON      "默键",IDC_BTN_RESET_GUNSHI,241,155,21,13
+    PUSHBUTTON      "默键",IDC_BTN_RESET_SZGROUP,241,217,21,13
+    COMBOBOX        IDC_GUNSHI_SZ,322,155,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "添加",IDC_GUNSHI_SAVE,381,154,21,13
+    PUSHBUTTON      "删除",IDC_GUNSHI_DELETE,405,154,21,13
+    COMBOBOX        IDC_MAXHP_SZ,322,133,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_ATK_BASE_SZ,322,63,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_SZHAN_SZ,322,187,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_SZHUO_SZ,322,208,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_SZDU_SZ,322,229,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    COMBOBOX        IDC_SZLEI_SZ,322,250,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "添加",IDC_ATK_BASE_SAVE,381,62,21,13
+    PUSHBUTTON      "删除",IDC_ATK_BASE_DELETE,405,62,21,13
+    PUSHBUTTON      "添加",IDC_MAXHP_SAVE,381,132,21,13
+    PUSHBUTTON      "删除",IDC_MAXHP_DELETE,405,132,21,13
+    PUSHBUTTON      "添加",IDC_SZHAN_SAVE,381,187,21,13
+    PUSHBUTTON      "删除",IDC_SZHAN_DELETE,405,187,21,13
+    PUSHBUTTON      "添加",IDC_SZHUO_SAVE,381,208,21,13
+    PUSHBUTTON      "删除",IDC_SZHUO_DELETE,405,208,21,13
+    PUSHBUTTON      "添加",IDC_SZDU_SAVE,381,228,21,13
+    PUSHBUTTON      "删除",IDC_SZDU_DELETE,405,228,21,13
+    PUSHBUTTON      "添加",IDC_SZLEI_SAVE,381,249,21,13
+    PUSHBUTTON      "删除",IDC_SZLEI_DELETE,405,249,21,13
+    CTEXT           "血量",IDC_STATIC_XUELIANG,149,112,30,10
+    CTEXT           "Static",IDC_XUELIANG_KJJ,176,111,64,8,SS_NOTIFY
+    PUSHBUTTON      "默键",IDC_BTN_RESET_XUELIANG,241,109,21,13
+    PUSHBUTTON      "",IDC_XUELIANG_BTN,273,108,24,14
+    COMBOBOX        IDC_XUELIANG_SZ,322,109,51,146,CBS_DROPDOWN | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "添加",IDC_XUELIANG_ADD,381,108,21,13
+    PUSHBUTTON      "删除",IDC_XUELIANG_DELETE,405,108,21,13
+END
+
+IDD_HOTKEY_INPUT_DIALOG DIALOGEX 0, 0, 206, 101
+STYLE DS_SETFONT | DS_MODALFRAME | DS_FIXEDSYS | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "自定义快捷键"
+FONT 11, "MS Shell Dlg", 400, 0, 0x0
+BEGIN
+    CTEXT           "Static",IDC_KEY_DISPLAY,51,36,115,37
+END
+
+IDD_USAGE_DIALOG DIALOGEX 0, 0, 274, 171
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "使用说明"
+FONT 10, "Microsoft Sans Serif", 400, 0, 0x0
+BEGIN
+    EDITTEXT        IDC_USAGE_EDIT,11,10,256,154,ES_MULTILINE | ES_READONLY | NOT WS_BORDER
+END
+
+IDD_ABOUT_DIALOG DIALOGEX 0, 0, 253, 155
+STYLE DS_SETFONT | DS_MODALFRAME | WS_POPUP | WS_CAPTION | WS_SYSMENU
+CAPTION "关于"
+FONT 10, "Microsoft Sans Serif", 400, 0, 0x0
+BEGIN
+    EDITTEXT        IDC_ABOUT_EDIT,13,16,227,123,ES_MULTILINE | ES_READONLY | NOT WS_BORDER
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// DESIGNINFO
+//
+
+#ifdef APSTUDIO_INVOKED
+GUIDELINES DESIGNINFO
+BEGIN
+    IDD_DIALOG1, DIALOG
+    BEGIN
+        LEFTMARGIN, 6
+        RIGHTMARGIN, 430
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 272
+    END
+
+    IDD_HOTKEY_INPUT_DIALOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 191
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 92
+    END
+
+    IDD_USAGE_DIALOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 267
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 164
+    END
+
+    IDD_ABOUT_DIALOG, DIALOG
+    BEGIN
+        LEFTMARGIN, 7
+        RIGHTMARGIN, 246
+        TOPMARGIN, 7
+        BOTTOMMARGIN, 148
+    END
+END
+#endif    // APSTUDIO_INVOKED
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// AFX_DIALOG_LAYOUT
+//
+
+IDD_DIALOG1 AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+IDD_HOTKEY_INPUT_DIALOG AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+IDD_USAGE_DIALOG AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+IDD_ABOUT_DIALOG AFX_DIALOG_LAYOUT
+BEGIN
+    0
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Menu
+//
+
+IDR_MAIN_MENU MENUEX
+BEGIN
+    POPUP "帮助",                             65535,MFT_STRING | MFT_RIGHTJUSTIFY,MFS_ENABLED
+    BEGIN
+        MENUITEM "使用说明",                        ID_HELP_USAGE,MFT_STRING,MFS_ENABLED
+        MENUITEM "关于",                          ID_HELP_ABOUT,MFT_STRING,MFS_ENABLED
+    END
+END
+
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+IDI_ICON1               ICON                    "src/logo.ico"
+
+#endif    // 中文(简体，中国) resources
+/////////////////////////////////////////////////////////////////////////////
+
+
+
+#ifndef APSTUDIO_INVOKED
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 3 resource.
+//
+
+
+/////////////////////////////////////////////////////////////////////////////
+#endif    // not APSTUDIO_INVOKED
