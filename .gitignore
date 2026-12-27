@@ -6,3 +6,10 @@ build/
 .DS_Store
 
 .vscode/
+
+# Keep only the original XiaoFengling source and Win32 resources
+/reference/*
+!/reference/*.cpp
+!/reference/*.h
+!/reference/*.rc
+!/reference/*.ico
