@@ -23,6 +23,7 @@ private:
     const ConfigStore& config;
     const ModBackend& mod;
     HotkeyManager& hotkeys;
+    bool initialized = false;
     bool enabled[ActionCount]{};
     std::wstring profile;
     Numbers numbers{{

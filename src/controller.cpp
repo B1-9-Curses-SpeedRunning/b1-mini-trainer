@@ -6,10 +6,15 @@
 
 bool TrainerController::initialize()
 {
+    if (initialized) return true;
     bool firstRun = config.loadNumbers(numbers, profile);
     hotkeys.load();
     // 与入口的补文件不同，读到非首启配置后，第二次检查不能补建。
-    if (!mod.checkFiles(firstRun)) return false;
+    if (!mod.checkFiles(firstRun)) {
+        // 允许补齐文件后重试，不能再次追加本轮读入的常用值。
+        for (auto& n : numbers) n.custom.clear();
+        return false;
+    }
     config.loadLast(numbers);
     if (firstRun) {
         selectProfile(L"默认");
@@ -27,6 +32,7 @@ bool TrainerController::initialize()
             profile = L"默认";
         }
     }
+    initialized = true;
     return true;
 }
 
