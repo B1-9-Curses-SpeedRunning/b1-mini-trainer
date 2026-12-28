@@ -1,0 +1,187 @@
+import { Button, Palette, TextEdit, AboutSlint } from "std-widgets.slint";
+import { Client, Accent, Editor, KeyEditor, Operation, Favorites, Label, Hint, Divider } from "controls.slint";
+export { Client, Shortcut } from "controls.slint";
+
+component Heading inherits Label { font-size: 16px; font-weight: 600; }
+
+export component Trainer inherits Window {
+    title: "小风灵v0.4.0";
+    min-width: 920px; min-height: 520px;
+    preferred-width: 920px; preferred-height: 520px;
+    background: white;
+    default-font-family: "Microsoft YaHei UI";
+    default-font-size: 15px;
+    init => { Palette.color-scheme = ColorScheme.light; }
+    in property <string> about;
+    in property <string> artwork;
+    in property <string> usage;
+    callback profile(bool);
+    private property <int> page;
+    private property <[string]> pages: ["角色与战斗", "四灾属性", "配置管理", "使用说明"];
+    private property <[string]> fields: ["攻击力", "血上限", "寒", "火", "毒", "雷", "棍势", "血量"];
+    private property <[string]> names: ["攻击力", "血上限", "四灾", "无限血", "棍势", "加速", "血量"];
+
+    Rectangle {
+        x: 0px; width: 158px; background: #f5f4fa;
+        Rectangle {
+            x: 20px; y: 23px; width: 36px; height: 36px; border-radius: 9px;
+            background: #6854cb;
+            Heading { text: "风"; color: white; font-size: 21px; horizontal-alignment: center; }
+        }
+        Heading { x: 66px; y: 23px; height: 36px; text: "小风灵"; font-size: 20px; }
+        Hint { x: 23px; y: 68px; height: 24px; text: "黑神话：悟空"; }
+        for item[i] in root.pages: Accent {
+            x: 12px; width: 134px; y: 124px + 52px * i; height: 44px;
+            text: item; navigation: true; current: root.page == i;
+            clicked => { root.page = i; }
+        }
+        Hint { x: 21px; y: parent.height - 57px; height: 32px; text: "v0.4.0"; }
+        Button {
+            x: 82px; y: parent.height - 57px; width: 60px; height: 32px; text: "关于";
+            clicked => { info.show(); }
+        }
+    }
+    Heading { x: 184px; y: 20px; height: 40px; text: root.pages[page]; font-size: 24px; }
+    Hint { x: parent.width - 450px; y: 23px; height: 34px; text: "当前配置"; }
+    profile-name := Editor {
+        x: parent.width - 376px; y: 23px; width: 200px; field: 8; title: "当前配置";
+    }
+    Accent {
+        x: parent.width - 166px; y: 23px; width: 66px; height: 34px; text: "保存";
+        clicked => { root.profile(false); }
+    }
+    Button {
+        x: parent.width - 92px; y: 23px; width: 66px; height: 34px; text: "删除";
+        clicked => { root.profile(true); }
+    }
+    Divider { x: 158px; y: 79px; width: parent.width - 158px; }
+    body := Rectangle {
+        x: 184px; y: 80px; width: parent.width - 210px; height: parent.height - 80px;
+        property <length> step: (self.height - 104px) / 6;
+        property <length> column: 342px + (self.width - 710px) * 0.42;
+        if root.page == 0: Rectangle {
+            Hint { x: 0px; height: 42px; y: 0px; text: "功能"; }
+            Hint { x: 86px; height: 42px; y: 0px; text: "快捷键"; }
+            Hint { x: body.column; height: 42px; y: 0px; text: "数值"; }
+            Hint { x: parent.width - 212px; height: 42px; y: 0px; text: "常用值"; }
+            Hint { x: parent.width - 48px; height: 42px; y: 0px; text: "操作"; }
+            for act[i] in [5, 0, 3, 6, 1, 4]: Rectangle {
+                property <int> field: [-1, 0, -1, 7, 1, 6][i];
+                y: 42px + i * body.step; height: body.step;
+                Divider { y: 0px; }
+                Heading { x: 0px; text: root.names[act]; }
+                KeyEditor { x: 86px; width: body.column - 102px; action: act; title: root.names[act]; }
+                if field >= 0: Favorites {
+                    x: body.column; width: parent.width - body.column - 90px;
+                    field: parent.field; title: root.names[act];
+                }
+                if field < 0: Hint { x: body.column; text: "—"; }
+                Operation { x: parent.width - self.width; action: act; title: root.names[act]; }
+            }
+            Divider { y: parent.height - 62px; }
+            Hint {
+                x: 0px; y: parent.height - 62px; height: 62px;
+                text: "点击快捷键可重新设置。棍势热键会同时设置血量，执行按钮只设置棍势。";
+            }
+        }
+        if root.page == 1: Rectangle {
+            Rectangle {
+                y: 20px; height: 68px; background: #f5f4fa; border-radius: 10px;
+                Heading { x: 18px; text: "四灾共用"; }
+                KeyEditor { x: 144px; width: 246px; action: 2; title: "四灾"; }
+                Hint { x: parent.width - 140px; text: "总开关"; }
+                Operation { x: parent.width - self.width; action: 2; title: "四灾总开关"; }
+            }
+            Hint { x: 0px; y: 96px; height: 44px; text: "属性"; }
+            Hint { x: body.column; y: 96px; height: 44px; text: "数值"; }
+            Hint { x: parent.width - 212px; y: 96px; height: 44px; text: "常用值"; }
+            for item[i] in [2,3,4,5]: Rectangle {
+                y: 140px + i * self.height; height: (body.height - 202px) / 4;
+                Divider { y: 0px; }
+                Heading { x: 0px; text: root.fields[item]; }
+                Favorites {
+                    x: body.column; width: parent.width - body.column - 90px;
+                    field: item; title: root.fields[item];
+                }
+            }
+            Divider { y: parent.height - 62px; }
+            Hint {
+                x: 0px; y: parent.height - 62px; height: 62px;
+                text: "寒、火、毒、雷共用一组快捷键。开启时同时应用四项数值，关闭时一起还原。";
+            }
+        }
+        if root.page == 2: Rectangle {
+            Heading { x: 0px; y: 22px; height: 30px; text: "当前参数"; font-size: 18px; }
+            Hint { x: 0px; y: 56px; height: 26px; text: "在顶部输入名称后保存，或从列表中选择已有配置。"; }
+            Accent {
+                x: parent.width - 140px; y: 24px; width: 140px; height: 36px; text: "输入配置名称";
+                clicked => { profile-name.start-edit(); }
+            }
+            for i in 7: Rectangle {
+                width: parent.width / 2; height: (body.height - 228px) / 4;
+                x: mod(i, 2) * self.width; y: 104px + floor(i / 2) * self.height;
+                Divider { y: 0px; }
+                Label { x: 0px; text: root.fields[i]; }
+                Heading { x: 120px; color: #6854cb; text: Client.values[i] == "" ? "—" : Client.values[i]; }
+            }
+            Divider { y: parent.height - 124px; }
+            Hint { x: 0px; y: parent.height - 104px; height: 30px; text: "命名配置保存上面七项数值。血量、快捷键和常用值单独记忆。"; }
+            Hint { x: 0px; y: parent.height - 68px; height: 30px; text: "“默认”不能覆盖或删除。删除其他配置后，将载入默认数值。"; }
+        }
+        if root.page == 3: Rectangle {
+            property <bool> link-failed;
+            Heading { x: 0px; y: 24px; height: 30px; text: "安装与使用"; font-size: 18px; }
+            Label { x: 0px; y: 62px; height: 30px; text: "将程序放到 CSharpLoader 根目录，配合数值显示 MOD 使用。"; }
+            Label { x: 0px; y: 96px; height: 30px; color: #a63350; text: "使用快捷键前请切回游戏。程序不会检查前台窗口，按键可能发给其他应用。"; }
+            Divider { y: 148px; }
+            Heading { x: 0px; y: 170px; height: 30px; text: "快捷键与数值"; font-size: 18px; }
+            Label { x: 0px; y: 208px; height: 30px; text: "点击键名开始录入，按回车确认、Esc 取消。点击“默认”恢复该项快捷键。"; }
+            Label { x: 0px; y: 242px; height: 30px; text: "数值可直接输入或从下拉列表中选取。“添加”和“删除”管理当前行常用值。"; }
+            Label { x: 0px; y: 276px; height: 30px; text: "退出时保存设置并还原标记文件，棍势保留最后一次执行的值。"; }
+            Divider { y: 332px; }
+            Heading { x: 0px; y: 366px; height: 36px; text: "数值显示 MOD"; }
+            Button {
+                x: 144px; y: 366px; height: 36px; width: 240px; text: "https://b1.davidingplus.cn/";
+                clicked => { parent.link-failed = !Platform.open-url("https://b1.davidingplus.cn/"); }
+            }
+            if link-failed: Hint {
+                x: 144px; y: 406px; height: 26px; color: #a63350;
+                text: "无法打开网页，请在浏览器中输入上方地址。";
+            }
+            Accent {
+                x: parent.width - 210px; y: 366px; width: 104px; height: 36px; text: "完整说明";
+                clicked => { instructions.show(); }
+            }
+            Button {
+                x: parent.width - 96px; y: 366px; width: 96px; height: 36px; text: "关于";
+                clicked => { info.show(); }
+            }
+        }
+    }
+    instructions := PopupWindow {
+        x: (root.width - self.width) / 2; y: (root.height - self.height) / 2;
+        width: 600px; height: 386px;
+        Rectangle {
+            background: white; border-width: 1px; border-color: #cbc6e4; border-radius: 10px;
+            Heading { x: 24px; y: 18px; height: 32px; text: "使用说明"; }
+            TextEdit { y: 60px; width: parent.width - 48px; height: 250px; text: root.usage; read-only: true; wrap: word-wrap; }
+            Accent { y: 332px; width: 94px; height: 34px; text: "关闭"; clicked => { instructions.close(); } }
+        }
+    }
+    info := PopupWindow {
+        x: (root.width - self.width) / 2; y: (root.height - self.height) / 2;
+        width: 820px; height: 450px;
+        Rectangle {
+            background: white; border-width: 1px; border-color: #cbc6e4; border-radius: 10px;
+            Heading { x: 24px; y: 16px; height: 32px; text: "关于小风灵"; font-size: 19px; }
+            Text {
+                x: 14px; y: 54px; width: 344px; height: 378px; text: root.artwork;
+                font-family: "Courier New"; font-size: 6px; color: #5039b5;
+                horizontal-alignment: center; vertical-alignment: center;
+            }
+            TextEdit { x: 364px; y: 54px; width: 432px; height: 246px; text: root.about; read-only: true; wrap: word-wrap; }
+            AboutSlint { x: 436px; y: 302px; width: 288px; height: 94px; }
+            Accent { x: 533px; y: 398px; width: 94px; height: 34px; text: "关闭"; clicked => { info.close(); } }
+        }
+    }
+}

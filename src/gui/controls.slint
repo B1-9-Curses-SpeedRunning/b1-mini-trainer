@@ -1,0 +1,169 @@
+import { Button, LineEdit, ComboBox, Switch } from "std-widgets.slint";
+
+export struct Shortcut { name: string, available: bool, active: bool }
+export global Client {
+    in property <[string]> values;
+    in property <[[string]]> choices;
+    in property <[int]> selected;
+    in property <[Shortcut]> keys;
+    callback edit(int, string, bool) -> string;
+    callback favorite(int, bool);
+    callback shortcut(int, bool);
+    callback perform(int);
+}
+
+export component Label inherits Text {
+    color: #24263d;
+    vertical-alignment: center;
+    overflow: elide;
+}
+
+export component Hint inherits Label {
+    font-size: 14px;
+    color: #636981;
+}
+
+export component Divider inherits Rectangle {
+    height: 1px;
+    background: #e5e5ef;
+}
+
+export component Accent inherits Rectangle {
+    in property <string> text;
+    in property <string> description: text;
+    callback clicked;
+    in property <bool> navigation;
+    in property <bool> current;
+    button := Button {
+        width: 100%; height: 100%;
+        accessible-label: root.description;
+        clicked => { root.clicked(); }
+    }
+    Rectangle {
+        background: root.navigation ? (root.current || button.pressed ? #e7e3fb : #f5f4fa)
+                    : button.pressed ? #4936aa : #6854cb;
+        border-radius: root.navigation ? 0px : 6px;
+        border-width: button.has-focus ? 2px : 0px;
+        border-color: root.navigation ? #6854cb : #30226c;
+        if root.current: Rectangle {
+            x: 8px; width: 4px; height: 18px; border-radius: 2px; background: #6854cb;
+        }
+        Label {
+            text: root.text;
+            horizontal-alignment: center;
+            font-weight: root.navigation && !root.current ? 400 : 600;
+            font-size: root.navigation ? 16px : 15px;
+            color: root.navigation ? (root.current ? #5039b5 : #24263d) : white;
+            accessible-role: none;
+        }
+    }
+}
+
+export component Editor inherits Rectangle {
+    in property <int> field;
+    in property <string> title;
+    private property <string> value: Client.values[field];
+    private property <[string]> options: Client.choices[field];
+    private property <int> selected-index: Client.selected[field];
+    height: 34px;
+    public function start-edit() {
+        input.focus();
+        input.select-all();
+    }
+    function sync() {
+        if input.text != root.value { input.text = root.value; }
+        list.current-index = selected-index;
+    }
+    init => { sync(); }
+    changed value => { sync(); }
+    changed options => { sync(); }
+    changed selected-index => { sync(); }
+    list := ComboBox {
+        width: 100%; height: 100%;
+        accessible-label: root.title + "选项";
+        model: root.options;
+        selected(v) => { Client.edit(root.field, v, true); }
+    }
+    Rectangle {
+        x: 0px; width: parent.width - 34px; background: white;
+        input := LineEdit {
+            width: 100%; height: 100%;
+            accessible-label: root.title;
+            input-type: root.field == 8 ? InputType.text : InputType.number;
+            edited(v) => {
+                let accepted-text = Client.edit(root.field, v, false);
+                if v != accepted-text { self.text = accepted-text; }
+            }
+            key-pressed(event) => {
+                if event.text == Key.DownArrow || event.text == Key.UpArrow {
+                    let next = list.current-index + (event.text == Key.UpArrow ? -1 : 1);
+                    Client.edit(root.field, root.options[next.clamp(0, root.options.length - 1)], true);
+                    return accept;
+                }
+                return reject;
+            }
+        }
+    }
+}
+
+export component Favorites inherits Rectangle {
+    in property <int> field;
+    in property <string> title;
+    height: 34px;
+    Editor { x: 0px; width: parent.width - 130px; field: root.field; title: root.title; }
+    Button {
+        x: parent.width - 122px; width: 57px; text: "添加";
+        accessible-label: "添加" + root.title + "常用值";
+        clicked => { Client.favorite(root.field, false); }
+    }
+    Button {
+        x: parent.width - 57px; width: 57px; text: "删除";
+        accessible-label: "删除" + root.title + "常用值";
+        clicked => { Client.favorite(root.field, true); }
+    }
+}
+
+export component KeyEditor inherits Rectangle {
+    in property <int> action;
+    in property <string> title;
+    height: 34px;
+    Button {
+        x: 0px; width: parent.width - 66px;
+        text: Client.keys[root.action].name;
+        accessible-label: root.title + "快捷键 " + self.text;
+        clicked => { Client.shortcut(root.action, false); }
+    }
+    if !Client.keys[root.action].available: Rectangle {
+        x: 0px; width: parent.width - 66px;
+        background: #fff1f3; border-color: #ae415a; border-width: 1px; border-radius: 4px;
+        Label { text: Client.keys[root.action].name + " · 占用"; color: #ae415a; horizontal-alignment: center; }
+    }
+    Button {
+        x: parent.width - 58px; width: 58px; text: "默认";
+        accessible-label: "恢复" + root.title + "快捷键";
+        clicked => { Client.shortcut(root.action, true); }
+    }
+}
+
+export component Operation inherits Rectangle {
+    in property <int> action;
+    in property <string> title;
+    private property <bool> active: Client.keys[action].active;
+    width: 68px; height: 34px;
+    if action <= 3: Switch {
+        width: 40px; height: 32px;
+        accessible-label: root.title;
+        init => { self.checked = root.active; }
+        private property <bool> state: root.active;
+        changed state => { self.checked = self.state; }
+        toggled => {
+            Client.perform(root.action);
+            self.checked = root.active;
+        }
+    }
+    if action > 3: Accent {
+        text: "执行"; width: 100%; height: 100%;
+        description: "执行" + root.title;
+        clicked => { Client.perform(root.action); }
+    }
+}

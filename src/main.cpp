@@ -46,7 +46,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
         try {
             result = runUi();
         } catch (...) {
-            MessageBox(nullptr, L"无法初始化界面，请检查程序旁的字体配置和资源文件。", L"小风灵", MB_ICONERROR);
+            MessageBox(nullptr, L"无法初始化小风灵界面。", L"小风灵", MB_ICONERROR);
         }
     }
     CloseHandle(hMutex);
