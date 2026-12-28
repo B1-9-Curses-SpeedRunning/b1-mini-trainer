@@ -5,9 +5,11 @@ export { Client, Shortcut } from "controls.slint";
 component Heading inherits Label { font-size: 16px; font-weight: 600; }
 
 export component Trainer inherits Window {
-    title: dialog-title == "" ? "小风灵v0.4.0" : dialog-title + " · 小风灵v0.4.0";
+    title: prompt-title == "" ? "小风灵v0.4.0" : prompt-title + " · 小风灵v0.4.0";
     icon: @image-url("window.png");
     in property <string> dialog-title;
+    in property <string> warning;
+    private property <string> prompt-title: warning == "" ? dialog-title : "提示";
     in property <string> message;
     in property <bool> recording;
     in property <bool> confirm;
@@ -20,8 +22,9 @@ export component Trainer inherits Window {
         close-policy: no-auto-close;
         Prompt {
             init => { self.start(root.cancel-first); }
-            title: root.dialog-title; message: root.message;
-            recording: root.recording; confirm: root.confirm;
+            title: root.prompt-title; message: root.warning == "" ? root.message : root.warning;
+            warning: root.warning != "";
+            recording: root.recording; confirm: root.confirm && !self.warning;
             answer(ok) => { root.answer(ok); }
         }
     }

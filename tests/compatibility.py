@@ -2,7 +2,7 @@
 import json
 import time
 from gui import MAIN, key as press, click, close, dialog, dismiss, isolate, screenshot, OUT
-from regression import U, send, post, text, launch, wait_for, read_values, count, ROOT, compare
+from regression import U, send, post, text, launch, wait_for, read_values, count, set_value, ROOT, compare
 
 
 def mode_cases(exe):
@@ -82,6 +82,42 @@ def file_cases(exe):
         assert source.read_bytes()==b'keep'
         assert (root/'actions.txt').read_text().splitlines()[:3]==['!_atkBase_172']*2+['_atkBase_172']
         print('Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK')
+    finally:
+        if p.poll() is None: p.kill()
+
+
+def modal_hotkeys(exe):
+    p,h=launch(exe)
+    try:
+        set_value(h,0,'851')
+        send(h,273,1041,0)
+        dialog(p,h,'提示')
+        send(h,273,1003,0)
+        assert not (exe.parent/'actions.txt').exists()
+        send(h,786,1001,0)
+        assert (exe.parent/'_atkBase_851').exists()
+        for _ in range(3):
+            assert send(h,0x8004,0,0)==5 and read_values(h)[0]=='851'
+        dismiss(dialog(p,h,'提示'))
+        set_value(h,7,'')
+        send(h,273,1042,0)
+        dialog(p,h,'确认删除')
+        for _ in range(2):
+            send(h,786,1007,0)
+            dialog(p,h,'提示')
+        send(h,786,1001,0)
+        press(h,13)
+        dismiss(dialog(p,h,'提示'))
+        press(dialog(p,h,'确认删除'),27)
+        wait_for(lambda:text(h)==MAIN)
+        assert count(h,0)==5 and (exe.parent/'_atkBase_-1').exists()
+        keys=['+17','+112','-112','-17']
+        assert (exe.parent/'actions.txt').read_text().splitlines()==['_atkBase_851',*keys,'_atkBase_-1',*keys]
+        close(p,h)
+        p,h=launch(exe)
+        assert count(h,0)==5
+        close(p,h)
+        print('Modal hotkeys, nested warnings, repeated initialization and restart OK')
     finally:
         if p.poll() is None: p.kill()
 
@@ -226,5 +262,6 @@ if __name__=='__main__':
     assert legacy==candidate,[key for key in legacy if legacy[key]!=candidate[key]]
     print('Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit')
     file_cases(isolate(new.parent))
+    modal_hotkeys(isolate(new.parent))
     buttons(isolate(new.parent))
     editors(isolate(new.parent))

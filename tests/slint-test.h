@@ -36,3 +36,8 @@ if (msg == WM_APP + 3) {
     view.ui->invoke_answer(wp != IDNO);
     return 1;
 }
+if (msg == WM_APP + 4) {
+    if (!view.trainer.initialize()) return 0;
+    view.syncValues();
+    return view.trainer.choices(Atk).size();
+}

@@ -174,13 +174,15 @@ export component Prompt inherits Rectangle {
     in property <string> message;
     in property <bool> recording;
     in property <bool> confirm;
+    in property <bool> warning;
     callback answer(bool);
     background: #16133155;
     private property <bool> cancel-selected;
     public function start(cancel-first: bool) {
         cancel-selected = cancel-first;
-        if cancel-first { cancel.focus(); } else { accept-button.focus(); }
+        if cancel-first && !warning { cancel.focus(); } else { accept-button.focus(); }
     }
+    changed warning => { root.start(root.cancel-selected); }
     TouchArea { clicked => { root.start(root.cancel-selected); } }
     FocusScope {
         capture-key-pressed(event) => {

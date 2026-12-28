@@ -6,6 +6,7 @@
 #include "trainer-ui.h"
 #include <commctrl.h>
 #include <string_view>
+#include <vector>
 
 namespace {
 using Text = slint::SharedString;
@@ -71,6 +72,7 @@ class SlintView {
     }
 
     enum Dialog { None, Notice, Confirm, Capture, Retry } dialog = None;
+    std::vector<Text> warnings;
     slint::Timer preview;
     Action action{};
     Field field{};
@@ -115,6 +117,11 @@ class SlintView {
 
     void answer(bool ok)
     {
+        if (!warnings.empty()) {
+            warnings.pop_back();
+            ui->set_warning(warnings.empty() ? Text{} : warnings.back());
+            return;
+        }
         auto previous = dialog;
         ui->invoke_dismiss();
         ui->set_dialog_title({});
@@ -136,8 +143,15 @@ class SlintView {
 
     void perform(int i, bool hotkey)
     {
-        if (dialog != None) return;
-        if (auto warning = trainer.execute(Action(i), hotkey, [this] { FlashWindow(window, TRUE); })) show({warning});
+        if (dialog == Capture || dialog == Retry || (!hotkey && dialog != None)) return;
+        if (auto warning = trainer.execute(Action(i), hotkey, [this] { FlashWindow(window, TRUE); })) {
+            if (dialog == None) show({warning});
+            else {
+                // 原版允许多次弹出血量警告，逐层答复后才回到原确认框。
+                warnings.push_back(utf8(warning));
+                ui->set_warning(warnings.back());
+            }
+        }
         syncValues();
         syncKeys();
     }
