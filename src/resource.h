@@ -1,14 +1,8 @@
-//{{NO_DEPENDENCIES}}
-// Microsoft Visual C++ 生成的包含文件。
-// 供 XiaoFengling.rc 使用
-//
-#define IDD_DIALOG1                     101
+#pragma once
 #define IDD_HOTKEY_INPUT_DIALOG         103
 #define IDD_USAGE_DIALOG                105
-#define IDD_DIALOG3                     107
 #define IDD_ABOUT_DIALOG                107
 #define IDI_ICON1                       110
-#define IDR_MAIN_MENU                   200
 #define ID_HELP_USAGE                   201
 #define ID_HELP_ABOUT                   202
 #define IDC_ATK_BASE_KJJ                1001
@@ -33,7 +27,6 @@
 #define IDC_GUNSHI_SZ                   1019
 #define IDC_BTN_SAVE_VALUES             1020
 #define IDC_COMBO_SAVE_NAME             1021
-#define IDC_BTN_SAVE_VALUES2            1022
 #define IDC_BTN_DELETE_VALUES           1022
 #define IDC_ASCII_ART_DISPLAY           1023
 #define IDC_XUELIANG_KJJ                1024
@@ -41,12 +34,10 @@
 #define IDC_ABOUT_EDIT                  1026
 #define IDC_XUELIANG_SZ                 1026
 #define IDC_USAGE_EDIT                  1027
-#define IDC_WebTEXT_EDIT                1028
 #define IDC_BTN_RESET_NEWFEATURE        1030
 #define IDC_BTN_RESET_ATKBASE           1032
 #define IDC_BTN_RESET_INFHP             1033
 #define IDC_BTN_RESET_MAXHP             1034
-#define IDC_STATIC_XUELIANG             1035
 #define IDC_BTN_RESET_GUNSHI            1036
 #define IDC_BTN_RESET_SZGROUP           1037
 #define IDC_GUNSHI_SAVE                 1038
@@ -65,18 +56,4 @@
 #define IDC_SZLEI_SAVE                  1052
 #define IDC_SZLEI_DELETE                1053
 #define IDC_XUELIANG_ADD                1055
-#define IDC_MAXHP_DELETE2               1056
 #define IDC_XUELIANG_DELETE             1056
-#define ID_40001                        40001
-#define ID_40002                        40002
-
-// Next default values for new objects
-//
-#ifdef APSTUDIO_INVOKED
-#ifndef APSTUDIO_READONLY_SYMBOLS
-#define _APS_NEXT_RESOURCE_VALUE        111
-#define _APS_NEXT_COMMAND_VALUE         40003
-#define _APS_NEXT_CONTROL_VALUE         1036
-#define _APS_NEXT_SYMED_VALUE           101
-#endif
-#endif
