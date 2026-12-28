@@ -1,7 +1,9 @@
 #include "trainer.h"
+#include "win32.h"
 #include <map>
+#include <thread>
 
-bool recording = false;
+using namespace std::chrono_literals;
 
 namespace {
 constexpr UINT defaultMods = MOD_CONTROL | MOD_SHIFT;
@@ -24,19 +26,8 @@ std::map<UINT, std::wstring> g_keyNameMap;
 
 void InitKeyNameMap()
 {
-    // 功能键
-    g_keyNameMap[VK_F1] = L"F1";
-    g_keyNameMap[VK_F2] = L"F2";
-    g_keyNameMap[VK_F3] = L"F3";
-    g_keyNameMap[VK_F4] = L"F4";
-    g_keyNameMap[VK_F5] = L"F5";
-    g_keyNameMap[VK_F6] = L"F6";
-    g_keyNameMap[VK_F7] = L"F7";
-    g_keyNameMap[VK_F8] = L"F8";
-    g_keyNameMap[VK_F9] = L"F9";
-    g_keyNameMap[VK_F10] = L"F10";
-    g_keyNameMap[VK_F11] = L"F11";
-    g_keyNameMap[VK_F12] = L"F12";
+    for (int i = 0; i < 12; ++i)
+        g_keyNameMap[VK_F1 + i] = L"F" + std::to_wstring(i + 1);
 
     // 数字键
     for (int i = 0; i <= 9; i++)
@@ -102,77 +93,41 @@ void InitKeyNameMap()
     g_keyNameMap[VK_NEXT] = L"Page Down";
 }
 
-// 获取按键名称
-const wchar_t* GetKeyName(UINT vkCode)
+std::wstring keyName(UINT vk)
 {
-    auto it = g_keyNameMap.find(vkCode);
-    if (it != g_keyNameMap.end())
-    {
-        return it->second.c_str();
-    }
+    auto it = g_keyNameMap.find(vk);
+    if (it != g_keyNameMap.end()) return it->second;
+    if (vk >= 'a' && vk <= 'z') return std::wstring(1, L'A' + (vk - 'a'));
 
-    static wchar_t buffer[256] = { 0 };
-    if (vkCode >= 'a' && vkCode <= 'z')
-    {
-        buffer[0] = L'A' + (vkCode - 'a');
-        buffer[1] = L'\0';
-        return buffer;
-    }
-
-    UINT scanCode = MapVirtualKey(vkCode, MAPVK_VK_TO_VSC);
-    switch (vkCode)
-    {
-    case VK_INSERT:
-    case VK_DELETE:
-    case VK_HOME:
-    case VK_END:
-    case VK_PRIOR:
-    case VK_NEXT:
-    case VK_LEFT:
-    case VK_UP:
-    case VK_RIGHT:
-    case VK_DOWN:
-    case VK_NUMLOCK:
-    case VK_DIVIDE:
-    case VK_RETURN:
-        scanCode |= 0x100;
-        break;
-    }
-
-    int result = GetKeyNameText(scanCode << 16, buffer, 256);
-    if (result > 0)
-    {
-        return buffer;
-    }
-
-    wsprintf(buffer, L"键%d", vkCode);
-    return buffer;
+    UINT scan = MapVirtualKey(vk, MAPVK_VK_TO_VSC);
+    if (vk == VK_NUMLOCK) scan |= 0x100;
+    wchar_t buffer[256];
+    if (GetKeyNameText(scan << 16, buffer, 256) > 0) return buffer;
+    return L"键" + std::to_wstring(vk);
 }
 
-// 获取快捷键显示名称
-void GetHotkeyDisplayName(UINT modifiers, UINT vkHotkey, wchar_t* buffer, int bufferSize)
+std::wstring display(UINT mods, UINT vk)
 {
-    if (!buffer || bufferSize <= 0) return;
-    buffer[0] = L'\0';
+    std::wstring name;
+    if (mods & MOD_CONTROL) name += L"Ctrl+";
+    if (mods & MOD_SHIFT) name += L"Shift+";
+    if (mods & MOD_ALT) name += L"Alt+";
+    if (vk) name += keyName(vk);
+    else if (!name.empty()) name.pop_back();
+    return name;
+}
 
-    if (modifiers & MOD_CONTROL)
-        wcscat_s(buffer, bufferSize, L"Ctrl+");
-    if (modifiers & MOD_SHIFT)
-        wcscat_s(buffer, bufferSize, L"Shift+");
-    if (modifiers & MOD_ALT)
-        wcscat_s(buffer, bufferSize, L"Alt+");
+UINT mods, vk;
+bool changed;
+HHOOK hook;
 
-    const wchar_t* keyName = GetKeyName(vkHotkey);
-    if (keyName)
-    {
-        wcscat_s(buffer, bufferSize, keyName);
-    }
-    else
-    {
-        wchar_t temp[32];
-        wsprintf(temp, L"键%d", vkHotkey);
-        wcscat_s(buffer, bufferSize, temp);
-    }
+// A registered shortcut may never generate WM_KEYDOWN. Only sample while our recorder is active.
+LRESULT CALLBACK keyboardHook(int code, WPARAM wp, LPARAM lp)
+{
+    if (code == HC_ACTION && (wp == WM_KEYDOWN || wp == WM_SYSKEYDOWN)
+        && GetForegroundWindow() == mainWindow)
+        captureKey(reinterpret_cast<KBDLLHOOKSTRUCT*>(lp)->vkCode);
+    return CallNextHookEx(nullptr, code, wp, lp);
 }
 
 bool registerAll()
@@ -193,44 +148,47 @@ void clearPending()
     while (PeekMessage(&msg, mainWindow, WM_HOTKEY, WM_HOTKEY, PM_REMOVE)) {}
 }
 
-constexpr UINT inputMessage = WM_USER + 100;
-constexpr auto prompt = L"请按下新的快捷键组合...\n按回车确认，按 Esc 取消";
-HWND captureWindow;
-HHOOK hook;
-
-LRESULT CALLBACK keyboardHook(int code, WPARAM wp, LPARAM lp)
-{
-    if (code == HC_ACTION && captureWindow)
-        PostMessage(captureWindow, inputMessage, wp, reinterpret_cast<KBDLLHOOKSTRUCT*>(lp)->vkCode);
-    return CallNextHookEx(nullptr, code, wp, lp);
 }
 
-void stopCapture()
+bool beginCapture()
 {
-    KillTimer(captureWindow, 1);
+    unregisterHotkeys();
+    clearPending();
+    mods = vk = 0;
+    changed = false;
+    hook = SetWindowsHookEx(WH_KEYBOARD_LL, keyboardHook, GetModuleHandle(nullptr), 0);
+    return hook != nullptr;
+}
+
+void endCapture()
+{
     if (hook) UnhookWindowsHookEx(hook);
     hook = nullptr;
 }
 
-void startCapture(HWND dlg)
+void captureKey(unsigned key, bool released)
 {
-    captureWindow = dlg;
-    SetDlgItemText(dlg, IDC_KEY_DISPLAY, prompt);
-    hook = SetWindowsHookEx(WH_KEYBOARD_LL, keyboardHook, GetModuleHandle(nullptr), 0);
-    if (!hook) {
-        MessageBox(dlg, L"无法开始快捷键录入。", L"错误", MB_ICONERROR);
-        EndDialog(dlg, 0);
-        return;
-    }
-    SetForegroundWindow(dlg);
-    SetFocus(dlg);
-    SetTimer(dlg, 1, 100, nullptr);
+    if (!key || key > 0xff || key == VK_RETURN || key == VK_ESCAPE || key == VK_PROCESSKEY) return;
+    // 其他程序注册的热键可能只向前台窗口交付松键。不得覆盖已经录入的末键。
+    if (released && (vk || key == VK_CONTROL || key == VK_SHIFT || key == VK_MENU)) return;
+    changed = true;
+    if (key == VK_CONTROL || key == VK_LCONTROL || key == VK_RCONTROL) mods |= MOD_CONTROL;
+    else if (key == VK_SHIFT || key == VK_LSHIFT || key == VK_RSHIFT) mods |= MOD_SHIFT;
+    else if (key == VK_MENU || key == VK_LMENU || key == VK_RMENU) mods |= MOD_ALT;
+    else vk = key;
 }
 
-bool confirmKey(HWND dlg, Action action, UINT mods, UINT vk)
+std::wstring captureUpdate()
 {
-    wchar_t name[256];
-    GetHotkeyDisplayName(mods, vk, name, 256);
+    if (!changed) return {};
+    changed = false;
+    return display(mods, vk);
+}
+
+Feedback confirmKey(Action action)
+{
+    if (!vk) return {L"请先按下有效的快捷键组合！"};
+    auto name = display(mods, vk);
     const wchar_t* conflict = nullptr;
     if ((!mods && vk == VK_F5) || (mods == MOD_CONTROL &&
         (vk == VK_F1 || vk == VK_F2 || vk == VK_F10 || vk == VK_F11 || vk == VK_F12)))
@@ -238,114 +196,46 @@ bool confirmKey(HWND dlg, Action action, UINT mods, UINT vk)
     for (auto i : order)
         if (!conflict && i != action && keys[i].mods == mods && keys[i].key == vk)
             conflict = keys[i].title;
-    if (conflict) {
-        auto message = std::wstring(L"快捷键 ") + name + L" 与" + conflict + L"快捷键冲突！\n\n请重新选择其他快捷键组合。";
-        MessageBox(dlg, message.c_str(), L"快捷键冲突", MB_OK | MB_ICONWARNING | MB_TOPMOST);
-        return false;
-    }
+    if (conflict)
+        return {L"快捷键 " + name + L" 与" + conflict + L"快捷键冲突！\n\n请重新选择其他快捷键组合。", L"快捷键冲突"};
 
-    stopCapture();
     auto& k = keys[action];
-    if (k.key == vk && k.mods == mods) return true;
-    UINT id = firstHotkey + action;
-    if (k.registered) {
-        for (int i = 0; i < 3; ++i) UnregisterHotKey(mainWindow, id);
-        k.registered = false;
-    }
-    clearPending();
-    Sleep(50);
-    DWORD error = 0;
-    for (int i = 0; i < 3; ++i) {
-        if (RegisterHotKey(mainWindow, id, mods, vk)) {
-            k.key = vk;
-            k.mods = mods;
-            k.registered = true;
-            registerAll();
-            saveHotkeys();
-            return true;
-        }
-        error = GetLastError();
-        Sleep(50);
-    }
-    auto message = error == ERROR_HOTKEY_ALREADY_REGISTERED ?
-        std::wstring(L"快捷键 ") + name + L" 已被其他程序占用！\n\n请选择其他按键组合。" :
-        L"注册全局快捷键失败！错误代码 " + std::to_wstring(error) + L"\n\n请尝试其他按键组合。";
-    MessageBox(dlg, message.c_str(), L"快捷键冲突", MB_ICONWARNING | MB_TOPMOST);
-    UnregisterHotKey(mainWindow, id);
-    k.registered = RegisterHotKey(mainWindow, id, k.mods, k.key);
-    startCapture(dlg);
-    return false;
-}
-
-INT_PTR CALLBACK HotkeyInputDlgProc(HWND dlg, UINT message, WPARAM wp, LPARAM lp)
-{
-    static Action action;
-    static UINT mods, key;
-    switch (message) {
-    case WM_CTLCOLORDLG:
-    case WM_CTLCOLORSTATIC:
-        SetTextColor(reinterpret_cast<HDC>(wp), RGB(80,57,181));
-        SetBkColor(reinterpret_cast<HDC>(wp), RGB(255,255,255));
-        return reinterpret_cast<INT_PTR>(GetStockObject(WHITE_BRUSH));
-    case WM_INITDIALOG:
-        action = static_cast<Action>(lp);
-        key = mods = 0;
-        unregisterHotkeys();
+    if (k.key != vk || k.mods != mods) {
+        UINT id = firstHotkey + action;
         clearPending();
-        startCapture(dlg);
-        return TRUE;
-    case inputMessage: {
-        if (wp != WM_KEYDOWN) return TRUE;
-        UINT vk = static_cast<UINT>(lp);
-        if (vk == VK_ESCAPE) {
-            EndDialog(dlg, 0);
-        } else if (vk == VK_RETURN) {
-            if (!key) {
-                MessageBox(dlg, L"请先按下有效的快捷键组合！", L"提示", MB_ICONINFORMATION);
-            } else if (confirmKey(dlg, action, mods, key)) {
-                EndDialog(dlg, 1);
-            } else {
-                key = mods = 0;
-                SetDlgItemText(dlg, IDC_KEY_DISPLAY, prompt);
+        DWORD error = 0;
+        for (int i = 0; i < 3; ++i) {
+            std::this_thread::sleep_for(50ms);
+            if (RegisterHotKey(mainWindow, id, mods, vk)) {
+                k.key = vk;
+                k.mods = mods;
+                k.registered = true;
+                break;
             }
-        } else {
-            if (vk == VK_CONTROL || vk == VK_LCONTROL || vk == VK_RCONTROL) mods |= MOD_CONTROL;
-            else if (vk == VK_SHIFT || vk == VK_LSHIFT || vk == VK_RSHIFT) mods |= MOD_SHIFT;
-            else if (vk == VK_MENU || vk == VK_LMENU || vk == VK_RMENU) mods |= MOD_ALT;
-            else key = vk;
-            std::wstring display = L"当前快捷键  ";
-            if (mods & MOD_CONTROL) display += L"Ctrl+";
-            if (mods & MOD_SHIFT) display += L"Shift+";
-            if (mods & MOD_ALT) display += L"Alt+";
-            if (key) display += GetKeyName(key);
-            else display.pop_back();
-            SetDlgItemText(dlg, IDC_KEY_DISPLAY, (display + L"\n按回车确认，按 Esc 取消").c_str());
+            error = GetLastError();
         }
-        return TRUE;
-    }
-    case WM_TIMER:
-        if (IsWindowEnabled(dlg) && GetForegroundWindow() != dlg) {
-            SetForegroundWindow(dlg);
-            SetFocus(dlg);
+        if (!k.registered) {
+            std::this_thread::sleep_for(50ms);
+            auto message = error == ERROR_HOTKEY_ALREADY_REGISTERED ?
+                L"快捷键 " + name + L" 已被其他程序占用！\n\n请选择其他按键组合。" :
+                L"注册全局快捷键失败！错误代码 " + std::to_wstring(error) + L"\n\n请尝试其他按键组合。";
+            k.registered = RegisterHotKey(mainWindow, id, k.mods, k.key);
+            return {message, L"快捷键冲突"};
         }
-        return TRUE;
-    case WM_CLOSE:
-        EndDialog(dlg, 0);
-        return TRUE;
-    case WM_DESTROY:
-        stopCapture();
-        captureWindow = nullptr;
-        return TRUE;
     }
-    return FALSE;
-}
+    saveHotkeys();
+    return {std::wstring(k.title) + L"快捷键已成功设置为: " + name, L"设置成功", Feedback::Changed};
 }
 
-bool hotkeyName(Action action, wchar_t (&buffer)[256])
+std::wstring hotkeyName(Action action)
 {
     auto& k = keys[action];
-    GetHotkeyDisplayName(k.mods, k.key, buffer, 256);
-    return k.registered;
+    return display(k.mods, k.key);
+}
+
+bool hotkeyRegistered(Action action)
+{
+    return keys[action].registered;
 }
 
 void unregisterHotkeys()
@@ -378,7 +268,7 @@ void initHotkeys()
 
 void activateHotkeys()
 {
-    if (!recording) registerAll();
+    registerAll();
 }
 
 void registerInitialHotkeys()
@@ -393,30 +283,14 @@ void registerInitialHotkeys()
     saveHotkeys();
 }
 
-void editHotkey(Action action, bool reset)
+bool resetHotkey(Action action)
 {
     auto& k = keys[action];
-    if (reset) {
-        UINT id = firstHotkey + action;
-        if (k.registered) UnregisterHotKey(mainWindow, id);
-        k.key = k.defaultKey;
-        k.mods = defaultMods;
-        k.registered = RegisterHotKey(mainWindow, id, k.mods, k.key);
-        if (k.registered) saveHotkeys();
-        else MessageBox(mainWindow, L"恢复默认快捷键失败，可能被其他程序占用。", L"错误", MB_ICONERROR);
-        return;
-    }
-    recording = true;
-    auto result = DialogBoxParam(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDD_HOTKEY_INPUT_DIALOG),
-                                 mainWindow, HotkeyInputDlgProc, action);
-    recording = false;
-    registerAll();
-    SetFocus(mainWindow);
-    if (result > 0) {
-        saveHotkeys();
-        wchar_t name[256];
-        hotkeyName(action, name);
-        auto message = std::wstring(k.title) + L"快捷键已成功设置为: " + name;
-        MessageBox(mainWindow, message.c_str(), L"设置成功", MB_ICONINFORMATION);
-    }
+    UINT id = firstHotkey + action;
+    if (k.registered) UnregisterHotKey(mainWindow, id);
+    k.key = k.defaultKey;
+    k.mods = defaultMods;
+    k.registered = RegisterHotKey(mainWindow, id, k.mods, k.key);
+    if (k.registered) saveHotkeys();
+    return k.registered;
 }

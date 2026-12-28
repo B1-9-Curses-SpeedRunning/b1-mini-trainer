@@ -15,20 +15,24 @@ struct Number {
 extern Number numbers[Profile];
 extern std::wstring profile;
 extern std::wstring ini;
-extern HWND mainWindow;
-extern bool recording;
 extern bool firstRun;
 extern bool enabled[ActionCount];
 
+struct Feedback {
+    std::wstring message;
+    const wchar_t* title = L"提示";
+    enum { Notice, Confirm, Changed } result = Notice;
+};
+
 bool checkFiles();
 void restoreFiles();
-void execute(Action action, bool fromHotkey);
+const wchar_t* execute(Action action, bool fromHotkey);
 void loadNumbers();
 void loadProfile();
 void selectProfile(const std::wstring& name);
 std::vector<std::wstring> profileNames();
-bool editProfile(bool remove);
-bool editCustom(Field field, bool remove);
+Feedback editProfile(bool remove, bool confirmed);
+Feedback editCustom(Field field, bool remove, bool confirmed);
 void saveState(Action action);
 void saveText(Field field);
 void saveAll();
@@ -37,7 +41,15 @@ void initHotkeys();
 void registerInitialHotkeys();
 void unregisterHotkeys();
 void saveHotkeys();
-void editHotkey(Action action, bool reset);
+void activateHotkeys();
+std::wstring hotkeyName(Action action);
+bool hotkeyRegistered(Action action);
+bool resetHotkey(Action action);
+bool beginCapture();
+void endCapture();
+void captureKey(unsigned key, bool released = false);
+std::wstring captureUpdate();
+Feedback confirmKey(Action action);
 extern const wchar_t* usageText;
 extern const wchar_t* aboutText;
 std::wstring artwork();

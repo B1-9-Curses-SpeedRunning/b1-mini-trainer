@@ -1,5 +1,7 @@
 #include "trainer.h"
+#include <windows.h>
 #include <algorithm>
+#include <cwctype>
 
 Number numbers[Profile] = {
     {L"AtkBase",  L"172", L"LastNumber",    {1,172,217,108000}},
@@ -42,22 +44,26 @@ void saveCustom(int i)
     write(std::wstring(n.section) + L"Custom", L"Values", joined.c_str());
 }
 
-void loadSavedValues()
+// 历史 INI 按非空字段顺序填充，跳过开头、结尾和连续的逗号。
+std::vector<std::wstring> splitValues(const std::wstring& values)
 {
-    auto saved = read(L"SavedValues", profile.c_str());
-    // wcstok_s 会跳过空字段，这是已有配置的解析规则。
-    wchar_t* next = nullptr;
-    wchar_t* token = wcstok_s(saved.data(), L",", &next);
-    for (int i = Atk; i <= Staff && token; ++i) {
-        numbers[i].text = token;
-        token = wcstok_s(nullptr, L",", &next);
+    std::vector<std::wstring> result;
+    auto pos = values.find_first_not_of(L',');
+    while (pos != std::wstring::npos) {
+        auto end = values.find(L',', pos);
+        result.push_back(values.substr(pos, end - pos));
+        pos = values.find_first_not_of(L',', end);
     }
+    return result;
 }
 
-bool inform(const std::wstring& message)
+void loadSavedValues()
 {
-    MessageBox(mainWindow, message.c_str(), L"提示", MB_OK | MB_ICONINFORMATION);
-    return false;
+    int field = Atk;
+    for (auto& token : splitValues(read(L"SavedValues", profile.c_str()))) {
+        numbers[field++].text = std::move(token);
+        if (field > Staff) break;
+    }
 }
 }
 
@@ -67,9 +73,8 @@ void loadNumbers()
     for (int i = Atk; i <= HP; ++i) {
         auto& n = numbers[i];
         auto values = read(std::wstring(n.section) + L"Custom", L"Values");
-        wchar_t* next = nullptr;
-        for (auto token = wcstok_s(values.data(), L",", &next); token; token = wcstok_s(nullptr, L",", &next))
-            if (_wtoi(token) > 0) n.custom.emplace_back(token);
+        for (auto& token : splitValues(values))
+            if (std::wcstol(token.c_str(), nullptr, 10) > 0) n.custom.push_back(std::move(token));
         n.text = read(std::wstring(n.section) + L"Combo", L"CurrentText", fallback[i], 256);
     }
     firstRun = GetPrivateProfileInt(L"State", L"FirstRun", 1, ini.c_str()) == 1;
@@ -115,7 +120,8 @@ void loadProfile()
         // 恢复时匹配不到名称只回填“默认”，不能覆盖刚读出的最近数值。
         auto names = profileNames();
         auto found = std::find_if(names.begin(), names.end(), [](const auto& s) {
-            return !_wcsicmp(s.c_str(), profile.c_str());
+            return std::equal(s.begin(), s.end(), profile.begin(), profile.end(),
+                [](wchar_t a, wchar_t b) { return std::towlower(a) == std::towlower(b); });
         });
         if (!profile.empty() && found != names.end()) {
             loadSavedValues();
@@ -127,18 +133,16 @@ void loadProfile()
     firstRun = false;
 }
 
-bool editProfile(bool remove)
+Feedback editProfile(bool remove, bool confirmed)
 {
-    if (profile.empty()) return inform(remove ? L"请先选择要删除的配置" : L"请输入一个名称（在组合框中输入）");
-    if (profile == L"默认") return inform(remove ? L"不能删除\"默认\"选项！" : L"不能保存到\"默认\"选项！\n请使用其他名称保存您的配置。");
+    if (profile.empty()) return {remove ? L"请先选择要删除的配置" : L"请输入一个名称（在组合框中输入）"};
+    if (profile == L"默认") return {remove ? L"不能删除\"默认\"选项！" : L"不能保存到\"默认\"选项！\n请使用其他名称保存您的配置。"};
     bool exists = !read(L"SavedValues", profile.c_str()).empty();
-    if (remove && !exists) return inform(L"库中没有名称为 \"" + profile + L"\" 的配置，请保存后再删除！");
-    if (exists) {
+    if (remove && !exists) return {L"库中没有名称为 \"" + profile + L"\" 的配置，请保存后再删除！"};
+    if (exists && !confirmed) {
         auto question = remove ? L"确定要删除名称为 \"" + profile + L"\" 的配置吗？" :
                                  L"名称 \"" + profile + L"\" 已存在，是否覆盖？";
-        if (MessageBox(mainWindow, question.c_str(), remove ? L"确认删除" : L"确认覆盖",
-                       MB_YESNO | MB_DEFBUTTON2 | (remove ? MB_ICONWARNING : MB_ICONQUESTION)) != IDYES)
-            return false;
+        return {question, remove ? L"确认删除" : L"确认覆盖", Feedback::Confirm};
     }
     std::wstring joined;
     for (int i = Atk; i <= Staff; ++i) {
@@ -146,48 +150,42 @@ bool editProfile(bool remove)
         joined += numbers[i].text.substr(0,31);
     }
     if (!write(L"SavedValues", profile.c_str(), remove ? nullptr : joined.c_str())) {
-        MessageBox(mainWindow, remove ? L"删除失败，请检查配置文件权限！" : L"保存失败，请检查配置文件权限！",
-                   L"错误", MB_OK | MB_ICONERROR);
-        return false;
+        return {remove ? L"删除失败，请检查配置文件权限！" : L"保存失败，请检查配置文件权限！", L"错误"};
     }
-    MessageBox(mainWindow, remove ? L"删除成功！" : exists ? L"覆盖保存成功！" : L"保存成功！",
-               L"成功", MB_OK | MB_ICONINFORMATION);
     if (remove) selectProfile(L"默认");
-    return true;
+    return {remove ? L"删除成功！" : exists ? L"覆盖保存成功！" : L"保存成功！", L"成功", Feedback::Changed};
 }
 
-bool editCustom(Field field, bool remove)
+Feedback editCustom(Field field, bool remove, bool confirmed)
 {
     auto& n = numbers[field];
-    if (n.text.empty()) return inform(remove ? L"请选择或输入要删除的数值" : L"请输入要保存的数值");
+    if (n.text.empty()) return {remove ? L"请选择或输入要删除的数值" : L"请输入要保存的数值"};
     wchar_t* end;
     long value = wcstol(n.text.c_str(), &end, 10);
     if (*end || end == n.text.c_str() || (field == HP && value <= 0))
-        return inform(field == HP ? L"请输入有效的正数" : L"请输入有效的数字");
-    if (!remove && field != HP && (value < 0 || value > 108000)) return inform(L"请输入0-108000之间的数字");
+        return {field == HP ? L"请输入有效的正数" : L"请输入有效的数字"};
+    if (!remove && field != HP && (value < 0 || value > 108000)) return {L"请输入0-108000之间的数字"};
     for (int preset : n.presets) {
         // 原火属性选项显示 79，默认值检查使用 99。
         if (value == (field == Fire && preset == 79 ? 99 : preset))
-            return inform(remove ? L"不能删除默认选项" : L"该数值是默认值，请从下拉列表中选择");
+            return {remove ? L"不能删除默认选项" : L"该数值是默认值，请从下拉列表中选择"};
     }
     auto it = std::find(n.custom.begin(), n.custom.end(), n.text);
     if (remove) {
-        if (it == n.custom.end()) return inform(L"该数值不存在于自定义列表中");
-        if (MessageBox(mainWindow, (L"确定要删除数值 " + n.text + L" 吗？").c_str(), L"确认删除",
-                       MB_YESNO | MB_ICONQUESTION) != IDYES) return false;
+        if (it == n.custom.end()) return {L"该数值不存在于自定义列表中"};
+        if (!confirmed) return {L"确定要删除数值 " + n.text + L" 吗？", L"确认删除", Feedback::Confirm};
         n.custom.erase(it);
         n.text.clear();
         saveCustom(field);
     } else {
-        if (it != n.custom.end()) return inform(L"该数值已存在");
+        if (it != n.custom.end()) return {L"该数值已存在"};
         // 旧版外层允许 0 并提示成功，内层只写入正数。
-        if (_wtoi(n.text.c_str()) > 0) {
+        if (value > 0) {
             n.custom.push_back(n.text);
             saveCustom(field);
         }
     }
-    inform(remove ? L"删除成功！" : L"保存成功！");
-    return true;
+    return {remove ? L"删除成功！" : L"保存成功！", L"提示", Feedback::Changed};
 }
 
 void saveText(Field field)

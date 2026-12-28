@@ -12,8 +12,8 @@ import time
 from PIL import Image
 from regression import ROOT, BUILD, EXE, U, launch, wait_for, window, text, send, post
 
-OUT = Path(os.environ.get('B1_TEST_OUTPUT', ROOT/'docs/slint-client'))
-OUT.mkdir(exist_ok=True)
+OUT = Path(os.environ.get('B1_TEST_OUTPUT', BUILD/'tests'))
+OUT.mkdir(parents=True,exist_ok=True)
 G = windll.gdi32
 
 
@@ -71,16 +71,29 @@ def close(p,h):
     assert p.wait(6)==0
 
 
+MAIN = '小风灵v0.4.0'
+
+
+def key(h,vk,system=False):
+    code=1|(U.MapVirtualKeyW(vk,0)<<16)|(int(35<=vk<=40)<<24)
+    assert post(h,260 if system else 256,vk,code)
+    assert post(h,261 if system else 257,vk,code|0xc0000000)
+    time.sleep(.055)
+
+
 def dialog(p,h,title):
-    def find():
-        d=window(p.pid,h)
-        return d if d and text(d)==title else None
-    return wait_for(find)
+    wait_for(lambda: p.poll() is None and text(h)==title+' · '+MAIN)
+    return h
 
 
-def dismiss(d, reply=0):
-    post(d,273 if reply else 16,reply,0)
-    wait_for(lambda: not U.IsWindow(d))
+def dismiss(h, reply=0):
+    title=text(h)
+    if reply:
+        assert reply==6 and title.startswith('确认')
+        click(h,624,325)
+    else:
+        key(h,13)
+    wait_for(lambda:text(h)!=title)
 
 
 def check_pages(exe):
@@ -95,6 +108,7 @@ def check_pages(exe):
             scale = percent / 100 if percent != 125 else U.GetDpiForWindow(h)/96
             print('scale',scale,'OS dpi',U.GetDpiForWindow(h),'client',size(h))
             assert size(h) == (round(920*scale),round(520*scale))
+            assert send(h,127,0,0) and send(h,127,1,0)
             for i in range(4):
                 click(h,70,146+52*i)
                 img = screenshot(h,f'page{i}-{round(scale*100)}')
@@ -119,9 +133,6 @@ def check_pages(exe):
 
 def interactions(exe):
     p,h = launch(exe)
-    def key(d,vk):
-        post(d,1124,256,vk)
-        post(d,1124,257,vk)
     def done(t):
         dismiss(dialog(p,h,t))
         time.sleep(.08)
@@ -134,29 +145,60 @@ def interactions(exe):
         time.sleep(.35)
         button(0)
         d=dialog(p,h,'设置快捷键')
+        time.sleep(.15)
         screenshot(d,'key')
+        key(d,13)
+        done('提示')
+        dialog(p,h,'设置快捷键')
         key(d,116)
         key(d,13)
         done('快捷键冲突')
-        assert U.IsWindow(d)
+        dialog(p,h,'设置快捷键')
         for k in (17,16,118,13): key(d,k)
         done('快捷键冲突')
-        assert U.IsWindow(d)
+        dialog(p,h,'设置快捷键')
         # A second process owns Ctrl+Shift+F15. Exercise the OS error and rollback.
         assert U.RegisterHotKey(None,1,6,126)
         try:
             for k in (17,16,126,13): key(d,k)
             done('快捷键冲突')
-            assert U.IsWindow(d)
+            dialog(p,h,'设置快捷键')
+            for k in (17,16): key(d,k)
+            assert post(h,257,126,0xc0000001)
+            key(h,13)
+            dialog(p,h,'快捷键冲突')
+            screenshot(h,'conflict')
+            done('快捷键冲突')
+            dialog(p,h,'设置快捷键')
         finally:
             U.UnregisterHotKey(None,1)
         key(d,27)
-        wait_for(lambda:not U.IsWindow(d))
+        wait_for(lambda:text(h)==MAIN)
         send(h,0,0,0)
         if U.RegisterHotKey(None,1,6,119):
             U.UnregisterHotKey(None,1)
             raise AssertionError('Ctrl+Shift+F8 was not restored')
         print('External RegisterHotKey conflict rejected, original registration restored')
+        # Exercise VK codes that cannot be reconstructed from Slint KeyEvent.text.
+        ini=exe.parent/'XiaoFenglingcf.ini'
+        def stored(name):
+            return windll.kernel32.GetPrivateProfileIntW('AtkBaseHotkey',name,-1,str(ini))
+        for vk in (97,49,9,37,187):
+            button(0)
+            dialog(p,h,'设置快捷键')
+            alt=vk!=9
+            key(h,18 if alt else 16,alt)
+            key(h,vk,alt)
+            key(h,13)
+            done('设置成功')
+            assert (stored('Modifiers'),stored('Key'))==(1 if alt else 4,vk)
+        button(0,True)
+        button(0)
+        dialog(p,h,'设置快捷键')
+        post(h,16,0,0)
+        wait_for(lambda:text(h)==MAIN)
+        assert stored('Key')==119
+        print('Alt, numpad, top row, Tab, arrow, OEM key and close during capture OK')
         for i in range(7):
             button(i)
             d=dialog(p,h,'设置快捷键')
@@ -169,7 +211,8 @@ def interactions(exe):
         try:
             duplicate=wait_for(lambda:window(second.pid))
             assert text(duplicate)=='提示'
-            dismiss(duplicate)
+            post(duplicate,16,0,0)
+            wait_for(lambda:not U.IsWindow(duplicate))
             assert second.wait(3)==0
         finally:
             if second.poll() is None: second.kill()

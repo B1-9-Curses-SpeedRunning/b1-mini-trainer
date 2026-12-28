@@ -1,8 +1,8 @@
 """Compare additional damaged/legacy cases and click the actual Slint controls in an instrumented build."""
 import json
 import time
-from gui import click, close, dialog, dismiss, isolate, screenshot, OUT
-from regression import U, send, post, text, launch, wait_for, read_values, count, ROOT, compile_test
+from gui import MAIN, key as press, click, close, dialog, dismiss, isolate, screenshot, OUT
+from regression import U, send, post, text, launch, wait_for, read_values, count, ROOT, compare
 
 
 def mode_cases(exe):
@@ -55,6 +55,37 @@ def mode_cases(exe):
         if p.poll() is None: p.kill()
 
 
+def file_cases(exe):
+    root=exe.parent
+    ini=root/'XiaoFenglingcf.ini'
+    ini.write_text('[State]\nFirstRun=0\nComboCurrentText=AbC中文\n'
+                   '[SavedValues]\naBc中文=,,172,,,360,1,2,3,4,100,,\n'
+                   '[AtkBaseCustom]\nValues=,,+11x,-1,4294967296,,0, 9,\n',encoding='utf-16')
+    source=root/'_atkBase_-1'
+    target=root/'_atkBase_172'
+    source.write_bytes(b'keep')
+    p,h=launch(exe)
+    try:
+        assert read_values(h)==['172','360','1','2','3','4','100','169','aBc中文']
+        assert count(h,0)==7
+        assert source.read_bytes()==b'keep'
+        target.write_bytes(b'existing')
+        send(h,273,1003,0)
+        assert target.read_bytes()==b'existing' and source.read_bytes()==b'keep'
+        target.unlink()
+        with source.open('rb'):
+            send(h,273,1003,0)
+            assert not target.exists()
+        send(h,273,1003,0)
+        assert target.read_bytes()==b'keep'
+        close(p,h)
+        assert source.read_bytes()==b'keep'
+        assert (root/'actions.txt').read_text().splitlines()[:3]==['!_atkBase_172']*2+['_atkBase_172']
+        print('Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK')
+    finally:
+        if p.poll() is None: p.kill()
+
+
 def buttons(exe):
     p,h=launch(exe)
     try:
@@ -63,8 +94,8 @@ def buttons(exe):
         recorder=dialog(p,h,'设置快捷键')
         for i in range(1001,1008):
             send(h,786,i,0)
-        post(recorder,16,0,0)
-        wait_for(lambda:not U.IsWindow(recorder))
+        press(recorder,27)
+        wait_for(lambda:text(h)==MAIN)
         send(h,0,0,0)
         assert not (exe.parent/'actions.txt').exists()
         print('No MOD actions during initialization or seven WM_HOTKEY messages during recording')
@@ -91,11 +122,7 @@ def buttons(exe):
 def editors(exe):
     p,h=launch(exe)
     def key(v):
-        vk=ord(v) if isinstance(v,str) else v
-        code=1|(U.MapVirtualKeyW(vk,0)<<16)|(int(35<=vk<=40)<<24)
-        post(h,256,vk,code)
-        post(h,257,vk,code|0xc0000000)
-        time.sleep(.055)
+        press(h,ord(v) if isinstance(v,str) else v)
     def done(title,reply=0):
         dismiss(dialog(p,h,title),reply)
         time.sleep(.12)
@@ -106,6 +133,18 @@ def editors(exe):
         for ch in '780': key(ch)
         assert read_values(h)[8]=='780',read_values(h)
         click(h,787,40)
+        done('成功')
+        click(h,787,40)
+        dialog(p,h,'确认覆盖')
+        screenshot(h,'overwrite')
+        click(h,70,146)
+        dialog(p,h,'确认覆盖')
+        key(13)
+        wait_for(lambda:text(h)==MAIN)
+        click(h,787,40)
+        dialog(p,h,'确认覆盖')
+        key(9)
+        key(13)
         done('成功')
         click(h,70,146)
         click(h,653,206)
@@ -124,6 +163,12 @@ def editors(exe):
         p,h=launch(exe)
         time.sleep(.35)
         assert read_values(h)[8]=='780'
+        click(h,860,40)
+        dialog(p,h,'确认删除')
+        screenshot(h,'delete')
+        key(27)
+        wait_for(lambda:text(h)==MAIN)
+        assert count(h,8)==2
         click(h,860,40)
         done('确认删除',6)
         done('成功')
@@ -144,6 +189,9 @@ def editors(exe):
             else:
                 click(h,712,y)
             done('提示')
+            if i==0:
+                key(13)
+                done('提示')
             assert count(h,i)==before+1
             click(h,657,y)
             if i==0: screenshot(h,'dropdown')
@@ -165,12 +213,12 @@ def editors(exe):
 
 
 if __name__=='__main__':
-    old=compile_test(True)
-    new=compile_test(False)
-    legacy=mode_cases(old)
-    candidate=mode_cases(new)
+    old,new=compare()
+    legacy=mode_cases(isolate(old.parent))
+    candidate=mode_cases(isolate(new.parent))
     (OUT/'compatibility.json').write_text(json.dumps(candidate,ensure_ascii=False,indent=2),encoding='utf8')
     assert legacy==candidate,[key for key in legacy if legacy[key]!=candidate[key]]
     print('Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit')
+    file_cases(isolate(new.parent))
     buttons(isolate(new.parent))
     editors(isolate(new.parent))

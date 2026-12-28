@@ -24,10 +24,15 @@ if (msg == WM_COMMAND) {
     constexpr int add[] = {1041,1043,1045,1047,1050,1052,1038,1055};
     constexpr int remove[] = {1042,1044,1046,1049,1051,1053,1039,1056};
     for (int i = 0; i < ActionCount; ++i)
-        if (wp == actions[i]) SendMessage(h, runAction, i, 0);
+        if (wp == actions[i]) view.client.invoke_perform(i);
     for (int i = 0; i < Profile; ++i)
-        if (wp == add[i] || wp == remove[i]) SendMessage(h, setFavorite, i, wp == remove[i]);
-    if (wp == 1020 || wp == 1022) SendMessage(h, setProfile, 0, wp == 1022);
-    if (wp == 1001) SendMessage(h, setKey, Attack, false);
+        if (wp == add[i] || wp == remove[i]) view.client.invoke_favorite(i, wp == remove[i]);
+    if (wp == 1020 || wp == 1022) view.ui->invoke_profile(wp == 1022);
+    if (wp == 1001) view.client.invoke_shortcut(Attack, false);
     return 0;
+}
+if (msg == WM_APP + 3) {
+    if (view.dialog != (wp == IDOK ? Notice : Confirm)) return 0;
+    view.ui->invoke_answer(wp != IDNO);
+    return 1;
 }

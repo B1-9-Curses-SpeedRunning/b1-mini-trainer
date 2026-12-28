@@ -135,7 +135,11 @@ def run(exe):
     def markers():
         return sorted(f.name for f in folder.glob('_*') if f.is_file())
     def command(cmd, *replies):
-        if replies:
+        if replies and not U.GetDlgItem(h,1021):
+            send(h,273,cmd,0)
+            for reply in replies:
+                assert send(h,0x8003,reply,0), (cmd,reply,text(h))
+        elif replies:
             post(h,273,cmd,0)
             for reply in replies:
                 dialog = wait_for(lambda: window(p.pid,h))
@@ -236,20 +240,26 @@ def run(exe):
             p.wait()
 
 
-if __name__=='__main__':
-    BUILD.mkdir(exist_ok=True)
-    for legacy in [True,False]:
-        exe = compile_test(legacy)
-        print(exe,flush=True)
-        data = run(exe)
-        (BUILD/('old.json' if legacy else 'new.json')).write_text(
-            json.dumps(data,ensure_ascii=False,indent=2), encoding='utf-8')
-        if legacy:
-            baseline=data
-            if '--baseline' in sys.argv:
-                break
-        else:
-            assert baseline==data, [k for k in baseline if baseline[k]!=data[k]]
-            assert data == json.loads((ROOT/'docs/regression-baseline.json').read_text('utf8'))
-            print('MATCH',len(data),'snapshots',len(data['actions']),'move/key events')
+def snapshot(exe, filename):
+    print(exe,flush=True)
+    data = run(exe)
+    (BUILD/filename).write_text(json.dumps(data,ensure_ascii=False,indent=2), encoding='utf-8')
+    return data
 
+
+def compare(baseline_only=False):
+    BUILD.mkdir(exist_ok=True)
+    old = compile_test(True)
+    baseline = snapshot(old,'old.json')
+    if baseline_only:
+        return
+    new = compile_test(False)
+    data = snapshot(new,'new.json')
+    assert baseline==data, [k for k in baseline if baseline[k]!=data[k]]
+    assert data == json.loads((ROOT/'docs/regression-baseline.json').read_text('utf8'))
+    print('MATCH',len(data),'snapshots',len(data['actions']),'move/key events')
+    return old,new
+
+
+if __name__=='__main__':
+    compare('--baseline' in sys.argv)

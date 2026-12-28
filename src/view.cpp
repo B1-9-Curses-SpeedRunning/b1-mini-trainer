@@ -1,7 +1,11 @@
 #include "trainer.h"
+#include "win32.h"
+#include "resource.h"
 #include "trainer-ui.h"
 #include <commctrl.h>
 #include <string_view>
+
+HWND mainWindow;
 
 namespace {
 using Text = slint::SharedString;
@@ -56,17 +60,81 @@ struct View {
     void syncKeys()
     {
         for (int i = 0; i < ActionCount; ++i) {
-            wchar_t name[256]{};
-            bool registered = hotkeyName(Action(i), name);
-            Shortcut state{utf8(name), registered, isOn(Action(i))};
+            auto action = Action(i);
+            Shortcut state{utf8(hotkeyName(action)), hotkeyRegistered(action), enabled[i]};
             if (keys->row_data(i) != state) keys->set_row_data(i, state);
+        }
+    }
+
+    enum Dialog { None, Notice, Confirm, Capture, Retry } dialog = None;
+    slint::Timer preview;
+    Action action{};
+    Field field{};
+    bool remove = false;
+
+    void show(const Feedback& feedback, Dialog next = Notice)
+    {
+        dialog = next;
+        ui->set_dialog_title(utf8(feedback.title));
+        ui->set_message(utf8(feedback.message));
+        ui->set_recording(next == Capture);
+        ui->set_confirm(next == Confirm);
+        ui->set_cancel_first(next == Confirm && field == Profile);
+        ui->invoke_present();
+    }
+
+    void edit(Field target, bool erase, bool confirmed = false)
+    {
+        if (dialog != None) return;
+        field = target;
+        remove = erase;
+        auto result = field == Profile ? editProfile(remove, confirmed) : editCustom(field, remove, confirmed);
+        if (result.result == Feedback::Changed) {
+            refreshList(field);
+            syncValues();
+        }
+        show(result, result.result == Feedback::Confirm ? Confirm : Notice);
+    }
+
+    void record()
+    {
+        if (!beginCapture()) {
+            activateHotkeys();
+            syncKeys();
+            return show({L"无法开始快捷键录入。", L"错误"});
+        }
+        preview.start(slint::TimerMode::Repeated, std::chrono::milliseconds(40), [this] {
+            auto name = captureUpdate();
+            if (!name.empty()) ui->set_message(utf8(name));
+        });
+        show({L"请按下新的快捷键组合…", L"设置快捷键"}, Capture);
+    }
+
+    void answer(bool ok)
+    {
+        auto previous = dialog;
+        ui->invoke_dismiss();
+        ui->set_dialog_title({});
+        dialog = None;
+        if (previous == Confirm && ok) edit(field, remove, true);
+        if (previous == Retry) record();
+        if (previous == Capture) {
+            preview.stop();
+            endCapture();
+            if (ok) {
+                auto result = confirmKey(action);
+                if (result.result != Feedback::Changed) return show(result, Retry);
+                show(result);
+            }
+            activateHotkeys();
+            syncKeys();
         }
     }
 
     void perform(int i, bool hotkey)
     {
-        if (recording) return;
-        execute(Action(i), hotkey);
+        if (dialog != None) return;
+        if (auto warning = execute(Action(i), hotkey)) show({warning});
         syncValues();
         syncKeys();
     }
@@ -91,6 +159,7 @@ struct View {
         ui->set_artwork(utf8(artwork()));
 
         client.on_edit([this](int i, Text text, bool picked) {
+            if (dialog != None) return values->row_data(i).value();
             auto value = wide(text);
             if (!picked && (value.size() > (i == Profile ? 255u : 10u) ||
                 (i != Profile && value.find_first_not_of(L"0123456789") != std::wstring::npos)))
@@ -99,39 +168,38 @@ struct View {
             syncValues();
             return text;
         });
-        client.on_perform([](int i) { PostMessage(mainWindow, runAction, i, 0); });
-        client.on_shortcut([](int i, bool reset) { PostMessage(mainWindow, setKey, i, reset); });
-        client.on_favorite([](int i, bool remove) { PostMessage(mainWindow, setFavorite, i, remove); });
-        ui->on_profile([](bool remove) { PostMessage(mainWindow, setProfile, 0, remove); });
+        client.on_perform([this](int i) { perform(i, false); });
+        client.on_shortcut([this](int i, bool reset) {
+            if (dialog != None) return;
+            action = Action(i);
+            if (!reset) return record();
+            if (!resetHotkey(action)) show({L"恢复默认快捷键失败，可能被其他程序占用。", L"错误"});
+            syncKeys();
+        });
+        client.on_favorite([this](int i, bool erase) { edit(Field(i), erase); });
+        ui->on_profile([this](bool erase) { edit(Profile, erase); });
+        ui->on_answer([this](bool ok) { answer(ok); });
+        ui->window().on_close_requested([this] {
+            if (dialog == None) return slint::CloseRequestResponse::HideWindow;
+            answer(false);
+            return slint::CloseRequestResponse::KeepWindowShown;
+        });
     }
 
-    // Native modal loops must start outside Winit's event dispatch.
-    enum { runAction = WM_APP + 10, setKey, setFavorite, setProfile };
     static LRESULT CALLBACK bridge(HWND h, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR id, DWORD_PTR data)
     {
         auto& view = *reinterpret_cast<View*>(data);
-        if (msg >= runAction && msg <= setProfile) {
-            if (recording || !IsWindowEnabled(h)) return 0;
-            if (msg == runAction && wp < ActionCount) view.perform(int(wp), false);
-            if (msg == setKey && wp < ActionCount) {
-                editHotkey(Action(wp), lp != 0);
-                view.syncKeys();
-            }
-            if (msg == setFavorite && wp < Profile && editCustom(Field(wp), lp != 0)) {
-                view.refreshList(int(wp));
-                view.syncValues();
-            }
-            if (msg == setProfile && editProfile(lp != 0)) {
-                view.refreshList(Profile);
-                view.syncValues();
-            }
+        // Slint KeyEvent has no virtual key, e.g. VK_NUMPAD1 and '1' both produce "1".
+        if (view.dialog == Capture && wp != VK_RETURN && wp != VK_ESCAPE &&
+            (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN || msg == WM_KEYUP || msg == WM_SYSKEYUP)) {
+            captureKey(unsigned(wp), msg == WM_KEYUP || msg == WM_SYSKEYUP);
             return 0;
         }
         if (msg == WM_HOTKEY && wp >= firstHotkey && wp < firstHotkey + ActionCount) {
             view.perform(int(wp - firstHotkey), true);
             return 0;
         }
-        if (msg == WM_ACTIVATE && LOWORD(wp) != WA_INACTIVE && !recording) {
+        if (msg == WM_ACTIVATE && LOWORD(wp) != WA_INACTIVE && view.dialog != Capture && view.dialog != Retry) {
             activateHotkeys();
             view.syncKeys();
         }
@@ -143,24 +211,30 @@ struct View {
 
 int runUi()
 {
-    _putenv_s("SLINT_BACKEND", "winit-software");
+    slint::select_backend({.backend = "winit", .renderer = "software"});
     View view;
     bool ready = false;
     // Winit creates the HWND when its event loop starts.
     slint::invoke_from_event_loop([&] {
-        HWND h = view.ui->window().win32_hwnd();
+        mainWindow = view.ui->window().win32_hwnd();
+        auto h = mainWindow;
         if (!h || !SetWindowSubclass(h, View::bridge, 1, reinterpret_cast<DWORD_PTR>(&view))) {
             MessageBox(h, L"无法接入全局快捷键。", L"小风灵", MB_ICONERROR);
             return slint::quit_event_loop();
         }
-        if (!initialize(h)) return slint::quit_event_loop();
-        view.bind();
+        if (!initialize()) {
+            RemoveWindowSubclass(h, View::bridge, 1);
+            MessageBox(h, L"无法找到或创建必要的文件！\n程序将退出。", L"错误", MB_ICONERROR);
+            return slint::quit_event_loop();
+        }
+        // Winit 0.30 sets only ICON_SMALL for Window.icon. Keep the task-switcher icon.
         auto icon = LoadIcon(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_ICON1));
         SendMessage(h, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(icon));
-        SendMessage(h, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(icon));
+        view.bind();
         ready = true;
     });
     view.ui->run();
+    endCapture();
     if (!ready) return 1;
     RemoveWindowSubclass(mainWindow, View::bridge, 1);
     shutdownClient();

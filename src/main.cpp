@@ -1,3 +1,4 @@
+#include <windows.h>
 #include "trainer.h"
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)

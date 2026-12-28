@@ -1,16 +1,10 @@
 #include "trainer.h"
 
-HWND mainWindow;
-
-bool initialize(HWND main)
+bool initialize()
 {
-    mainWindow = main;
     loadNumbers();
     initHotkeys();
-    if (!checkFiles()) {
-        MessageBox(main, L"无法找到或创建必要的文件！\n程序将退出。", L"错误", MB_ICONERROR);
-        return false;
-    }
+    if (!checkFiles()) return false;
     loadProfile();
     registerInitialHotkeys();
     return true;

@@ -30,6 +30,7 @@ export component Divider inherits Rectangle {
 
 export component Accent inherits Rectangle {
     in property <string> text;
+    forward-focus: button;
     in property <string> description: text;
     callback clicked;
     in property <bool> navigation;
@@ -165,5 +166,60 @@ export component Operation inherits Rectangle {
         text: "执行"; width: 100%; height: 100%;
         description: "执行" + root.title;
         clicked => { Client.perform(root.action); }
+    }
+}
+
+export component Prompt inherits Rectangle {
+    in property <string> title;
+    in property <string> message;
+    in property <bool> recording;
+    in property <bool> confirm;
+    callback answer(bool);
+    background: #16133155;
+    private property <bool> cancel-selected;
+    public function start(cancel-first: bool) {
+        cancel-selected = cancel-first;
+        if cancel-first { cancel.focus(); } else { accept-button.focus(); }
+    }
+    TouchArea { clicked => { root.start(root.cancel-selected); } }
+    FocusScope {
+        capture-key-pressed(event) => {
+            if event.repeat { return accept; }
+            if event.text == Key.Escape { root.answer(false); return accept; }
+            if event.text == Key.Return || event.text == " " {
+                root.answer(!root.cancel-selected); return accept;
+            }
+            if root.confirm && (event.text == Key.Tab || event.text == Key.LeftArrow || event.text == Key.RightArrow) {
+                root.start(!root.cancel-selected);
+            }
+            return accept;
+        }
+        Rectangle {
+            width: 468px; height: max(212px, description.preferred-height + 146px);
+            border-radius: 12px; background: white;
+            Label {
+                x: 26px; y: 19px; height: 32px; font-size: 20px; font-weight: 600;
+                color: root.title == "错误" || root.title == "快捷键冲突" ? #ae415a : #5039b5;
+                text: root.title;
+            }
+            description := Text {
+                x: 26px; width: parent.width - 52px; y: 62px; height: self.preferred-height;
+                text: root.message; wrap: char-wrap;
+                color: #24263d; font-size: root.recording ? 18px : 15px;
+            }
+            if root.recording: Hint {
+                x: 26px; y: 100px; height: 24px; text: "按回车确认，按 Esc 取消";
+            }
+            cancel := Button {
+                visible: root.recording || root.confirm;
+                x: 254px; y: parent.height - 58px; width: 88px; height: 34px;
+                text: "取消"; clicked => { root.answer(false); }
+            }
+            accept-button := Accent {
+                x: 354px; y: parent.height - 58px; width: 88px; height: 34px;
+                text: root.confirm || root.recording ? "确认" : "确定";
+                clicked => { root.answer(true); }
+            }
+        }
     }
 }

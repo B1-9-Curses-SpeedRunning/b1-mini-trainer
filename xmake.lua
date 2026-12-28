@@ -19,11 +19,11 @@ target("b1-mini-trainer")
     add_includedirs("src")
     add_headerfiles("src/*.h")
     add_files("src/*.cpp", "src/*.rc", "src/trainer-ui.slint")
-    add_syslinks("comctl32", "shell32")
+    add_syslinks("comctl32")
 
     add_tests("incremental", {runargs = {"incremental"}})
-    -- The original and Slint clients share a single-instance mutex.
-    add_tests("client", {runargs = {"regression", "compatibility", "gui"}})
+    -- Compatibility runs the snapshot comparison first and reuses both recorder builds.
+    add_tests("client", {runargs = {"compatibility", "gui"}})
     on_test(function (target, test)
         os.mkdir("build")
         for _, name in ipairs(test.runargs) do

@@ -4,10 +4,25 @@
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
 IDI_ICON1 ICON "src/logo.ico"
 
-IDD_HOTKEY_INPUT_DIALOG DIALOGEX 0, 0, 202, 58
-STYLE DS_SETFONT | DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU
-CAPTION "设置快捷键"
-FONT 10, "Microsoft YaHei UI"
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION 0,4,0,0
+ PRODUCTVERSION 0,4,0,0
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
 BEGIN
-    CTEXT "",IDC_KEY_DISPLAY,6,16,190,37
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404B0"
+        BEGIN
+            VALUE "FileDescription", "小风灵"
+            VALUE "FileVersion", "0.4.0.0"
+            VALUE "OriginalFilename", "b1-mini-trainer.exe"
+            VALUE "ProductName", "小风灵"
+            VALUE "ProductVersion", "0.4.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
 END
