@@ -3,7 +3,6 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
-import shutil
 import struct
 import subprocess
 import zipfile
@@ -14,7 +13,11 @@ parser.add_argument('output', nargs='?', type=Path, default=root/'delivery')
 parser.add_argument('--tag', help='Require the published tag to match v<project version>')
 args = parser.parse_args()
 
-version = re.search(r'^set_version\("(\d+\.\d+\.\d+)"\)', (root/'xmake.lua').read_text('utf8'), re.M)[1]
+version = subprocess.check_output([
+    'xmake', 'lua', '-P', '.', '-c', "import('core.project.project'); print(project.version())"
+], cwd=root, text=True).strip()
+if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version):
+    raise SystemExit(f'Expected a three-part project version, got {version!r}')
 tag = 'v' + version
 if args.tag is not None and args.tag != tag:
     raise SystemExit(f'Expected release tag {tag}, got {args.tag!r}')
@@ -34,16 +37,16 @@ versions = subprocess.check_output([
 if versions != [version, version + '.0', binary.name]:
     raise SystemExit(f'Unexpected EXE metadata for {tag}: {versions}')
 
-usage = root/'scripts/体验说明.txt'
-if not usage.read_text('utf8').splitlines()[0].startswith(f'小风灵 {tag} '):
-    raise SystemExit(f'Update {usage.name} for {tag}')
-sources = {binary.name: binary, usage.name: usage}
+usage = (root/'scripts/体验说明.txt').read_bytes().replace(b'@VERSION@', version.encode('ascii'))
+if not usage.startswith(f'小风灵 {tag} '.encode('utf8')):
+    raise SystemExit('Invalid version in 体验说明.txt')
+sources = {binary.name: data, '体验说明.txt': usage}
 for notice in ('CC-BY-ND-4.0.txt', 'LicenseRef-Slint-Royalty-free-2.0.md',
                'OFL-1.1-RFN.txt', 'THIRDPARTY.md'):
-    sources['licenses/' + notice] = root/'thirdparty/slint/notices'/notice
-for source in sources.values():
+    source = root/'thirdparty/slint/notices'/notice
     if not source.is_file() or not source.stat().st_size:
         raise SystemExit(f'Missing or empty file: {source}')
+    sources['licenses/' + notice] = source.read_bytes()
 
 package = args.output/name
 archive = args.output/f'{name}-{tag}-windows-x64.zip'
@@ -54,15 +57,15 @@ if any(path.exists() for path in (package, archive, checksum)):
 package.mkdir(parents=True)
 (package/'licenses').mkdir()
 with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for member, source in sources.items():
+    for member, content in sources.items():
         dest = package/member
-        shutil.copyfile(source, dest)
+        dest.write_bytes(content)
         z.write(dest, f'{name}/{member}')
 with zipfile.ZipFile(archive) as z:
     if z.namelist() != [f'{name}/{member}' for member in sources]:
         raise SystemExit('Unexpected archive contents')
-    for member, source in sources.items():
-        if z.read(f'{name}/{member}') != source.read_bytes():
+    for member, content in sources.items():
+        if z.read(f'{name}/{member}') != content:
             raise SystemExit(f'Archive verification failed: {member}')
 
 digest = hashlib.sha256(archive.read_bytes()).hexdigest()

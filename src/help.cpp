@@ -1,4 +1,5 @@
 #include "help.h"
+#include "version.h"
 
 namespace {
 constexpr const wchar_t* g_szAsciiArt[] = {
@@ -75,9 +76,11 @@ const wchar_t usageText[] =
 const wchar_t aboutText[] =
     L"小风灵是《黑神话：悟空》数值显示 MOD 的配套小程序，用于平替风灵月影。\n\n"
     L"原版小风灵由尖奕制作，后续由阿班重构，数值显示 MOD 由宋笛开发。\n"
-    L"版本：V0.4.0\n"
+    L"版本：V" B1_VERSION L"\n"
     L"\n"
-    L"版本更新日志：\n"
+    L"0.5.0 更新：\n"
+    L"采用 Slint 界面，统一窗口与侧栏图标，改进快捷键冲突处理和弹窗交互。\n\n"
+    L"0.4.0 更新：\n"
     L"1、增加设置血量的功能，比如试演时可设置100/360这样的“真”鸭血效果，而不是“虚”的360/2000。\n"
     L"注：设置棍势功能已绑定设置血量功能，减少试演时需要按两次快捷键的麻烦。\n"
     L"2、增加程序重复运行检查，不再出现忘记小风灵已运行再多运行一个无法操作的问题。";

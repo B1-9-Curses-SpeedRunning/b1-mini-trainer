@@ -1,6 +1,7 @@
 """Check the Slint rule in a temporary checkout after installing the package."""
 from pathlib import Path
 import hashlib
+import re
 import shutil
 import subprocess
 import tempfile
@@ -20,12 +21,16 @@ def svg(color):
                         f'<rect width="16" height="16" fill="{color}"/></svg>')
 
 
-def build(name, regenerate):
+def build(name, regenerate, version_changed=False):
     log = subprocess.check_output(['xmake','-v','-j','8','-P','.'],cwd=work)
     count = log.count(b'slint-compiler.exe')
     view = b'view.cpp.obj src' in log
     print(name,'slint-compiler',count,'view.cpp',view,flush=True)
-    assert count == int(regenerate) and view == regenerate and b'cargo.exe' not in log
+    assert count == int(regenerate) and view == (regenerate or version_changed)
+    # Editing xmake.lua triggers tool discovery even when the installed Slint library is reused.
+    for line in log.splitlines():
+        if b'cargo.exe' in line:
+            assert version_changed and b'checking for cargo ...' in line, line
     return hashlib.sha256(next(work.rglob('trainer-ui.h')).read_bytes()).digest()
 
 
@@ -46,4 +51,15 @@ last = build('main slint',True)
 assert last != third
 (work/'src/controller.cpp').touch()
 assert build('controller only',False) == last
+project = work/'xmake.lua'
+updated, count = re.subn(r'^set_version\(".*?"\)', 'set_version("12.34.56")',
+                         project.read_text('utf8'), flags=re.M)
+assert count == 1
+project.write_text(updated, encoding='utf8')
+assert build('version only',False,version_changed=True) == last
+versions = subprocess.check_output([
+    'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+    '$v = (Get-Item b1-mini-trainer.exe).VersionInfo; $v.ProductVersion; $v.FileVersion'
+], cwd=next(work.rglob('b1-mini-trainer.exe')).parent, text=True).splitlines()
+assert versions == ['12.34.56', '12.34.56.0'], versions
 assert build('noop again',False) == last

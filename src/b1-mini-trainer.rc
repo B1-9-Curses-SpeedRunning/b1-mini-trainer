@@ -1,12 +1,13 @@
 #include "resource.h"
+#include "version.h"
 #include "winres.h"
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
 IDI_ICON1 ICON "src/logo.ico"
 
 VS_VERSION_INFO VERSIONINFO
- FILEVERSION 0,4,0,0
- PRODUCTVERSION 0,4,0,0
+ FILEVERSION B1_VERSION_NUMBERS
+ PRODUCTVERSION B1_VERSION_NUMBERS
  FILEOS VOS_NT_WINDOWS32
  FILETYPE VFT_APP
 BEGIN
@@ -15,10 +16,10 @@ BEGIN
         BLOCK "080404B0"
         BEGIN
             VALUE "FileDescription", "小风灵"
-            VALUE "FileVersion", "0.4.0.0"
+            VALUE "FileVersion", B1_FILE_VERSION
             VALUE "OriginalFilename", "b1-mini-trainer.exe"
             VALUE "ProductName", "小风灵"
-            VALUE "ProductVersion", "0.4.0"
+            VALUE "ProductVersion", B1_VERSION
         END
     END
     BLOCK "VarFileInfo"

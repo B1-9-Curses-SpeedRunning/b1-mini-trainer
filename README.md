@@ -1,6 +1,6 @@
 # 小风灵 · b1-mini-trainer
 
-小风灵 v0.4.0 是《黑神话：悟空》数值显示 MOD 的 Windows x64 便携客户端。它通过同目录下的八个标记文件和模拟按键配合 MOD 工作。**客户端不包含 MOD，单独运行可体验界面和配置。**
+小风灵是《黑神话：悟空》数值显示 MOD 的 Windows x64 便携客户端。它通过同目录下的八个标记文件和模拟按键配合 MOD 工作。**客户端不包含 MOD，单独运行可体验界面和配置。**
 
 ## 下载与使用
 
@@ -33,6 +33,6 @@ python scripts/package-slint.py
 
 ## 署名与授权
 
-原版小风灵由尖奕制作，后续由阿班重构，数值显示 MOD 由宋笛开发。本仓库保留 [Win32 原版](reference/)，当前客户端是 b1-mini-trainer 的 C++20 / Slint 重构版。尚未找到覆盖原版源码、图标等资源及重构版分发的明确项目许可，公开分发前须由维护者确认授权。
+原版小风灵由尖奕制作，后续由阿班重构，数值显示 MOD 由宋笛开发。本仓库保留 [Win32 原版](reference/)，当前客户端是 b1-mini-trainer 的 C++20 / Slint 重构版。维护者已确认本次发布所需的原版源码、图标及重构版公开分发授权。
 
 Slint 1.19.1 使用 [Royalty-free 2.0](https://slint.dev/legal/royalty-free/2.0/)，侧栏“关于”内显示 AboutSlint。随包保留 [Slint 与其他第三方声明](thirdparty/slint/notices/)，其许可仅适用于相应组件。

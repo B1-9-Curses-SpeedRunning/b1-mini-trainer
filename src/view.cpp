@@ -3,6 +3,7 @@
 #include "help.h"
 #include "view.h"
 #include "resource.h"
+#include "version.h"
 #include "trainer-ui.h"
 #include <commctrl.h>
 #include <string_view>
@@ -289,6 +290,7 @@ public:
 
     int run()
     {
+        ui->set_app_version(B1_VERSION);
         ui->set_app_icon(appIcon());
         // Winit 在事件循环启动后才创建 HWND。
         slint::invoke_from_event_loop([this] {

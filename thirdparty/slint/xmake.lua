@@ -67,3 +67,5 @@ package("slint")
         assert(os.isfile(path.join(package:installdir(), "lib/slint_cpp.lib")))
     end)
 package_end()
+
+add_requires("slint 1.19.1", {system = false, configs = {shared = false, runtimes = "MT"}})

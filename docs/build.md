@@ -16,7 +16,7 @@
 | Windows x64 / Visual Studio | 安装“使用 C++ 的桌面开发”，勾选 MSVC x64 和 Windows SDK。C++20 编译、链接、资源编译都使用该工具链。本机验证为 VS 2019 v142、MSVC 19.29、SDK 10.0.22621.0 |
 | [xmake](https://xmake.io/guide/quick-start.html) | 按官方 Windows 指南安装 3.1.3，重新打开 PowerShell 确保 PATH 生效。该版为本机和 CI 基准，未确定更低版本的兼容性 |
 | CMake、Rust、Cargo | 构建 Slint 静态库。CMake ≥ 3.21、Rust ≥ 1.95，Rust 主机应为 `x86_64-pc-windows-msvc`。本机验证为 CMake 4.5.2、Rust/Cargo 1.101.0 |
-| Python x64 | 使用能由 `python` 调用的 Python 3.11。GUI 测试依赖 Pillow 12.2.0，独立性能脚本另需 psutil。打包只使用标准库与 Windows PowerShell |
+| Python x64 | 使用能由 `python` 调用的 Python 3.11。GUI 测试依赖 Pillow 12.2.0，独立性能脚本另需 psutil。打包使用标准库、xmake 与 Windows PowerShell |
 
 先检查正在使用的解释器和工具版本。若提示缺少 PIL，在该解释器环境安装与 [CI](../.github/actions/windows/action.yml) 相同的 Pillow。不要给测试使用的 Python 开启优化模式，脚本使用断言验证业务结果。
 
@@ -54,7 +54,9 @@ $exe.VersionInfo | Format-List ProductName,ProductVersion,FileVersion,OriginalFi
 Get-FileHash -Algorithm SHA256 -LiteralPath $exe.FullName
 ```
 
-当前应显示“小风灵”、产品版本 `0.4.0`、文件版本 `0.4.0.0`、原始文件名 `b1-mini-trainer.exe`。重新链接可能改变哈希。校验交付文件时，应比较同一次构建的原件、解压副本和对应的清单。
+应显示“小风灵”和原始文件名 `b1-mini-trainer.exe`。产品版本与 [xmake.lua](../xmake.lua) 中的 `set_version("主.次.修订")` 一致，文件版本在末尾追加 `.0`。重新链接可能改变哈希。校验交付文件时，应比较同一次构建的原件、解压副本和对应的清单。
+
+xmake 根据[版本模板](../src/version.h.in)生成 `build/slint/generated/version.h`，供 Windows 资源和 C++ 共用。客户端将版本传给 Slint 窗口和侧栏，“关于”页也使用同一个值。测试和打包脚本通过 xmake 查询项目版本。原版对照窗口与历史更新日志保留各自的版本。
 
 ## 3. 依赖、生成文件与源码入口
 
@@ -85,7 +87,7 @@ xmake test
 
 | 测试入口 | 实际验证 | 出错时先看 |
 | --- | --- | --- |
-| [incremental.py](../tests/incremental.py) | 在路径含空格的副本中依次修改导入控件、SVG、入口和控制器，另查两次无改动构建 | 日志中的阶段名、编译器调用次数、view.cpp 是否重编、生成头哈希 |
+| [incremental.py](../tests/incremental.py) | 在路径含空格的副本中依次修改导入控件、SVG、入口、控制器和项目版本，另查两次无改动构建 | 编译器调用次数、view.cpp 是否重编、生成头哈希、EXE 版本 |
 | [regression.py](../tests/regression.py) | 在副本中将原版 GBK 源码转成 UTF-8，使用 [reference.lua](../tests/reference.lua) 和当前 xmake 配置分别构建两份记录程序 | `build/old.json`、`build/new.json`、[固定基准](regression-baseline.json)三方比较 |
 | [branches.py](../tests/branches.py) | 开关失败重试、血量分步、计时、启动失败和单实例 | `build/tests/reference-branches.json`、`candidate-branches.json` 中的 cases 和 gapsMs |
 | [compatibility.py](../tests/compatibility.py) | 复用两份记录程序，检查异常旧档、强退、文件锁定、弹窗、七项按钮和八个编辑器 | `build/tests/compatibility.json`、脚本报错行和相应截图 |
@@ -121,14 +123,15 @@ python scripts/package-slint.py
 ```
 
 ```powershell
-python scripts/package-slint.py build/package-check --tag v0.4.0
+$version = xmake lua -P . -c "import('core.project.project'); print(project.version())"
+python scripts/package-slint.py build/package-check --tag "v$version"
 ```
 
-脚本检查 PE x64、正式发键入口、记录器标识、产品版本、文件版本和原始文件名。按白名单写入 ZIP，重新打开后逐项比对成员名和内容，最后写入 ZIP 的 SHA-256。默认交付结构如下，ZIP 内从 `b1-mini-trainer/` 这一层开始。
+脚本检查 PE x64、正式发键入口、记录器标识、产品版本、文件版本和原始文件名。打包时自动填入[体验说明模板](../scripts/体验说明.txt)中的 `@VERSION@`，按白名单写入 ZIP，重新打开后逐项比对成员名和内容，最后写入 ZIP 的 SHA-256。默认交付结构如下，ZIP 内从 `b1-mini-trainer/` 这一层开始。
 
 ```text
 delivery/
-├── b1-mini-trainer-v0.4.0-windows-x64.zip
+├── b1-mini-trainer-v<版本号>-windows-x64.zip
 ├── SHA256SUMS.txt
 └── b1-mini-trainer/
     ├── b1-mini-trainer.exe
@@ -140,10 +143,11 @@ delivery/
         └── THIRDPARTY.md
 ```
 
-校验默认交付包时，必须使用与 ZIP 同一次生成的 `SHA256SUMS.txt`。换版本时同步改文件名。
+校验默认交付包时，必须使用与 ZIP 同一次生成的 `SHA256SUMS.txt`。
 
 ```powershell
-$zip = Get-Item -LiteralPath delivery/b1-mini-trainer-v0.4.0-windows-x64.zip
+$version = xmake lua -P . -c "import('core.project.project'); print(project.version())"
+$zip = Get-Item -LiteralPath "delivery/b1-mini-trainer-v$version-windows-x64.zip"
 $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
 if ((Get-Content -Raw delivery/SHA256SUMS.txt).TrimEnd() -cne "$hash  $($zip.Name)") {
     throw "ZIP 校验失败"
@@ -161,14 +165,14 @@ $hash
 | [release.yml](../.github/workflows/release.yml) 的 package | [release.published](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#release)，排除预发布。检出事件对应的提交 SHA | contents: read，重建、测试、用 Release 标签校验版本和打包。两个文件作为内部产物保留 1 天 |
 | 同一工作流的 upload | package 成功后在新 Runner 上下载产物，无需再次检出仓库 | 仅该任务有 contents: write。复核摘要、Release ID、不可变状态和同名附件，以内置令牌上传 |
 
-两个工作流复用[共享步骤](../.github/actions/windows/action.yml)。[windows-2022 镜像](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md)提供 VS 2022、Rust 和 CMake。工作流配置 Python、Pillow 和 xmake。只缓存安装后的 Slint 包，缓存键包含平台、xmake 版本和根配置及包定义的哈希。缓存未命中时必须能够完整构建。改用其他工具链或升级依赖后应复核缓存键和许可清单。
+两个工作流复用[共享步骤](../.github/actions/windows/action.yml)。[windows-2022 镜像](https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md)提供 VS 2022、Rust 和 CMake。工作流配置 Python、Pillow 和 xmake。只缓存安装后的 Slint 包，缓存键包含平台、运行库、xmake 版本和 [Slint 包定义与依赖声明](../thirdparty/slint/xmake.lua)的哈希。单独调整客户端版本不会改变缓存键。改用其他工具链或升级依赖后应复核缓存键和许可清单。
 
 托管机直接执行完整测试，日志打印系统代码页、DPI 和屏幕尺寸。现有 GUI 测试用窗口消息操作控件，用真实系统 API 注册热键和获取截图。它不能验证实体键盘驱动或游戏收键。若确认托管会话无法满足交互要求，保留失败日志和状态，经维护者批准后另选具备交互桌面的隔离 Windows Runner。不能把跳过计算为通过。
 
 ## 8. 正式发布清单与失败处理
 
 1. **确认授权。** 核对原版源码、图标及重构版的公开再分发许可。保留关于页的 AboutSlint 和[第三方声明](../thirdparty/slint/notices/)。变更 Slint 或 Cargo 依赖时，对照安装目录的 `share/slint/crates.txt` 复查声明范围。
-2. **对齐版本。** 当前标签应为 `v0.4.0`。升版时检查根 xmake 的三段版本、RC 中的两组四段数值与版本字符串、UI 标题、帮助、体验说明和 README。[窗口查找](../tests/regression.py)及 GUI 脚本也识别标题，更新时注意原版对照窗口仍使用原始标题。
+2. **更新版本。** 只修改根 [xmake.lua](../xmake.lua) 的 `set_version(...)`，使用三段十进制数字。按实际改动撰写更新日志。正式标签为 `v<版本号>`，打包脚本会拒绝不匹配的标签或旧版 EXE。
 3. **验证要发布的提交。** 完成本地构建、测试与解压检查，提交并推送后确认该提交对应的远程 CI 成功。确认工作流已经进入仓库，且仓库允许在发布后添加附件。[不可变 Release](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)会锁定附件，与当前发布后上传方式不兼容。
 4. **由维护者发布。** 在 GitHub Releases 中新建 Release，把对应标签指向已验证的提交，填写说明后直接发布正式版。草稿和预发布不会生成正式附件。工作流不创建标签或 Release。
 5. **核对下载。** 发布事件发生后页面可能先出现，等 package、upload 两个任务都成功，再检查 ZIP 和校验文件，下载后按第 6 节校验。GitHub 自带源码压缩包不能代替客户端。

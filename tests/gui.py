@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 from PIL import Image
-from regression import ROOT, BUILD, EXE, U, launch, wait_for, window, text, send, post
+from regression import ROOT, BUILD, EXE, MAIN, U, launch, wait_for, window, text, send, post
 
 OUT = Path(os.environ.get('B1_TEST_OUTPUT', BUILD/'tests'))
 OUT.mkdir(parents=True,exist_ok=True)
@@ -69,9 +69,6 @@ def click(h,x,y):
 def close(p,h):
     post(h,16,0,0)
     assert p.wait(6)==0
-
-
-MAIN = '小风灵v0.4.0'
 
 
 def key(h,vk,system=False):

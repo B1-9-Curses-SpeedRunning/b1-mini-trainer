@@ -14,6 +14,9 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build'
 EXE = 'b1-mini-trainer.exe'
+MAIN = '小风灵v' + subprocess.check_output([
+    'xmake', 'lua', '-P', '.', '-c', "import('core.project.project'); print(project.version())"
+], cwd=ROOT, text=True).strip()
 U = windll.user32
 U.SetProcessDpiAwarenessContext(c_void_p(-4))
 U.SendMessageW.argtypes = U.PostMessageW.argtypes = [c_void_p, c_uint, c_longlong, c_longlong]
@@ -80,7 +83,7 @@ def window(pid, exclude=0):
         buf = create_unicode_buffer(128)
         U.GetClassNameW(h,buf,128)
         if h != exclude and owner.value == pid and U.IsWindowVisible(h) and (buf.value=="#32770" or
-                (not exclude and (U.GetDlgItem(h,1021) or text(h) in ('小风灵v0.4.0','Slint  ·  控件体验')))):
+                (not exclude and (U.GetDlgItem(h,1021) or text(h) in (MAIN,'Slint  ·  控件体验')))):
             found.append(h)
         return True
     U.EnumWindows(check, 0)
@@ -92,7 +95,7 @@ def launch(exe, env=None):
     try:
         h = wait_for(lambda: window(p.pid))
         send(h,0,0,0)
-        wait_for(lambda: U.GetDlgItem(h,1021) or text(h)=='小风灵v0.4.0')
+        wait_for(lambda: U.GetDlgItem(h,1021) or text(h)==MAIN)
         return p,h
     except Exception:
         if p.poll() is None:
