@@ -6,7 +6,8 @@ component Heading inherits Label { font-size: 16px; font-weight: 600; }
 
 export component Trainer inherits Window {
     title: prompt-title == "" ? "小风灵v0.4.0" : prompt-title + " · 小风灵v0.4.0";
-    icon: @image-url("window.png");
+    in property <image> app-icon;
+    icon: app-icon;
     in property <string> dialog-title;
     in property <string> warning;
     private property <string> prompt-title: warning == "" ? dialog-title : "提示";
@@ -47,8 +48,8 @@ export component Trainer inherits Window {
         x: 0px; width: 158px; background: #f5f4fa;
         Rectangle {
             x: 20px; y: 23px; width: 36px; height: 36px; border-radius: 9px;
-            background: #6854cb;
-            Heading { text: "风"; color: white; font-size: 21px; horizontal-alignment: center; }
+            clip: true;
+            Image { source: root.icon; width: parent.width; height: parent.height; }
         }
         Heading { x: 66px; y: 23px; height: 36px; text: "小风灵"; font-size: 20px; }
         Hint { x: 23px; y: 68px; height: 24px; text: "黑神话：悟空"; }

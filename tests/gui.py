@@ -112,6 +112,8 @@ def check_pages(exe):
             for i in range(4):
                 click(h,70,146+52*i)
                 img = screenshot(h,f'page{i}-{round(scale*100)}')
+                logo = img.crop(tuple(round(v*scale) for v in (26,29,50,53)))
+                assert logo.getcolors(1) is None, 'Sidebar logo is blank'
                 assert img.getpixel((round(32*scale),round((134+i*52)*scale))) == (231,227,251)
             if percent == 125:
                 click(h,110,480)

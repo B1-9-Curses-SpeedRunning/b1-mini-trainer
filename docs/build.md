@@ -61,8 +61,8 @@ Get-FileHash -Algorithm SHA256 -LiteralPath $exe.FullName
 首次配置需要 xmake 包仓库、GitHub 和 Cargo 源。项目不依赖旧的原型目录或本机 Slint SDK。构建分三层，排错时先确定失败发生在哪一层。
 
 1. **运行库和编译器**　[项目包定义](../thirdparty/slint/xmake.lua)分别校验 Slint 1.19.1 源码、Corrosion 0.6.1 和同版 Windows AMD64 编译器归档的 SHA-256。编译器用 `--version` 核对版本。CMake 调用 Cargo，使用上游锁文件、静态 CRT、体积优化与 LTO。只启用 Winit、软件渲染及无障碍支持等所需组件，关闭解释器、Skia 和 FemtoVG。静态库 `slint_cpp.lib` 仅参与链接。
-2. **界面生成**　[slint.cpp 规则](../rules/slint.lua)将 [trainer-ui.slint](../src/trainer-ui.slint) 编译为 `trainer-ui.h`，以 Fluent 风格嵌入资源。生成头与 `.d` 文件位于 `build/slint/.gens/b1-mini-trainer/windows/x64/<模式>/`。规则跟踪 [controls.slint](../src/controls.slint)、[window.png](../src/window.png)、编译器与规则自身。修改导入文件应重新生成，单改控制器不应重跑 Slint 编译器。
-3. **Windows 应用**　[根构建文件](../xmake.lua)编译 C++20 与 [RC](../src/b1-mini-trainer.rc)。RC 使用 [logo.ico](../src/logo.ico) 和版本资源。界面内的 `window.png` 与 Windows 图标用途不同。部署时无需另拷生成头、图片、LIB 或编译器。
+2. **界面生成**　[slint.cpp 规则](../rules/slint.lua)将 [trainer-ui.slint](../src/trainer-ui.slint) 编译为 `trainer-ui.h`，使用 Fluent 风格。生成头与 `.d` 文件位于 `build/slint/.gens/b1-mini-trainer/windows/x64/<模式>/`。规则跟踪 [controls.slint](../src/controls.slint)、嵌入资源、编译器与规则自身。增量测试在临时副本中嵌入 SVG，检查资源变化能否触发重新生成。
+3. **Windows 应用**　[根构建文件](../xmake.lua)编译 C++20 与 [RC](../src/b1-mini-trainer.rc)。RC 将版本和 [logo.ico](../src/logo.ico) 嵌入 EXE。启动时 [view.cpp](../src/view.cpp) 从同一图标资源读取 48×48 像素图像，供 Slint 窗口和侧栏共用，任务切换的大图标也来自该资源。更换客户端图标只需更新 `src/logo.ico`，保留 48×48 的 32 位彩色帧。部署时无需另拷图片、生成头、LIB 或编译器。
 
 | 要查的功能 | 先看这里 |
 | --- | --- |

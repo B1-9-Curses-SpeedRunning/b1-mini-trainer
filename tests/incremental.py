@@ -30,7 +30,7 @@ def build(name, regenerate):
 
 
 svg('blue')
-ui.write_text(ui.read_text('utf8').replace('"window.png"', '"test icon.svg"', 1),
+ui.write_text(ui.read_text('utf8').replace('icon: app-icon;', 'icon: @image-url("test icon.svg");', 1),
               encoding='utf8')
 subprocess.run(['xmake','f','-y','-P','.','-p','windows','-a','x64','-m','release'],cwd=work,check=True)
 first = build('first',True)

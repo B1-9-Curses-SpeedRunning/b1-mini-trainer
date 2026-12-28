@@ -6,6 +6,7 @@
 #include "trainer-ui.h"
 #include <commctrl.h>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -28,6 +29,32 @@ std::wstring wide(std::string_view value)
     std::wstring out(MultiByteToWideChar(CP_UTF8, 0, value.data(), len, nullptr, 0), 0);
     MultiByteToWideChar(CP_UTF8, 0, value.data(), len, out.data(), int(out.size()));
     return out;
+}
+
+slint::Image appIcon()
+{
+    constexpr int size = 48;
+    slint::SharedPixelBuffer<slint::Rgba8Pixel> pixels(size, size);
+    auto icon = static_cast<HICON>(LoadImage(GetModuleHandle(nullptr), MAKEINTRESOURCE(IDI_ICON1),
+                                             IMAGE_ICON, size, size, 0));
+    if (!icon) return {};
+    ICONINFO info{};
+    bool loaded = GetIconInfo(icon, &info);
+    DestroyIcon(icon);
+    if (!loaded) return {};
+
+    // 按从上到下的行序读取 Windows BGRA 位图，再转换为 Slint RGBA。
+    BITMAPINFO bitmap{};
+    bitmap.bmiHeader = {sizeof(BITMAPINFOHEADER), size, -size, 1, 32, BI_RGB};
+    HDC dc = GetDC(nullptr);
+    int lines = dc && info.hbmColor
+        ? GetDIBits(dc, info.hbmColor, 0, size, pixels.begin(), &bitmap, DIB_RGB_COLORS) : 0;
+    if (dc) ReleaseDC(nullptr, dc);
+    DeleteObject(info.hbmMask);
+    if (info.hbmColor) DeleteObject(info.hbmColor);
+    if (lines != size) return {};
+    for (auto& pixel : pixels) std::swap(pixel.r, pixel.b);
+    return slint::Image(pixels);
 }
 
 class SlintView {
@@ -262,6 +289,7 @@ public:
 
     int run()
     {
+        ui->set_app_icon(appIcon());
         // Winit 在事件循环启动后才创建 HWND。
         slint::invoke_from_event_loop([this] {
             try {
