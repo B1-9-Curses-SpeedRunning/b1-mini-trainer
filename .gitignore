@@ -15,3 +15,5 @@ __pycache__/
 !/reference/*.h
 !/reference/*.rc
 !/reference/*.ico
+
+debug.log
