@@ -1,6 +1,6 @@
 //{{NO_DEPENDENCIES}}
 // Microsoft Visual C++ 生成的包含文件。
-// 供 XiaoFengling.rc 使用
+// 供 xiaofengling.rc 使用
 //
 #define IDD_DIALOG1                     101
 #define IDD_HOTKEY_INPUT_DIALOG         103

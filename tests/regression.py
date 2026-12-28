@@ -25,8 +25,12 @@ post = U.PostMessageW
 def compile_test(legacy):
     work = Path(tempfile.mkdtemp(dir=BUILD))
     if legacy:
-        subprocess.run(['git','archive','9f0c484','src','xmake.lua','-o',work/'old.tar'],cwd=ROOT,check=True)
-        subprocess.run(['tar','-xf','old.tar'],cwd=work,check=True)
+        reference = ROOT/'reference'
+        for name in ('main.cpp','resource.h'):
+            (work/name).write_text((reference/name).read_text('gbk'), encoding='utf8')
+        for name in ('xiaofengling.rc','logo.ico'):
+            shutil.copy(reference/name, work)
+        shutil.copy(ROOT/'tests/reference.lua', work/'xmake.lua')
     else:
         for directory in ['src','rules','thirdparty']:
             shutil.copytree(ROOT/directory,work/directory)
