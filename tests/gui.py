@@ -238,9 +238,50 @@ def interactions(exe):
         for i in range(7):
             button(i,True)
         assert [read(s) for s in sections]==[119,121,123,120,122,118,57]
-        close(p,h)
         print('Seven hotkeys restarted and reset OK')
+        button(0)
+        dialog(p,h,'设置快捷键')
+        assert U.RegisterHotKey(None,1,6,119)
+        try:
+            key(h,27)
+            wait_for(lambda:text(h)==MAIN)
+            send(h,0,0,0)
+        finally:
+            U.UnregisterHotKey(None,1)
+        send(h,6,1,0)
+        if U.RegisterHotKey(None,1,6,119):
+            U.UnregisterHotKey(None,1)
+            raise AssertionError('WM_ACTIVATE did not recover Ctrl+Shift+F8')
+        close(p,h)
+        for vk in (119,121,123,120,122,118,57):
+            assert U.RegisterHotKey(None,1,6,vk)
+            assert U.UnregisterHotKey(None,1)
+        print('Activation recovered unavailable key, all seven released on exit OK')
     finally:
+        if p.poll() is None: p.kill()
+
+
+def read_only(exe):
+    ini=exe.parent/'XiaoFenglingcf.ini'
+    ini.write_text('[State]\nFirstRun=1\n',encoding='utf-16')
+    original=ini.read_bytes()
+    ini.chmod(0o444)
+    p,h=launch(exe)
+    try:
+        time.sleep(.4)
+        click(h,787,40)
+        dismiss(dialog(p,h,'提示'))
+        click(h,70,250)
+        click(h,817,120)
+        key(h,ord('8'))
+        click(h,787,40)
+        screenshot(dialog(p,h,'错误'),'error')
+        dismiss(h)
+        close(p,h)
+        assert ini.read_bytes()==original
+        print('Read-only INI: error and no write OK')
+    finally:
+        ini.chmod(0o666)
         if p.poll() is None: p.kill()
 
 
@@ -248,3 +289,4 @@ if __name__=='__main__':
     source=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else None
     check_pages(isolate(source))
     interactions(isolate(source))
+    read_only(isolate(source))

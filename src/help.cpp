@@ -1,7 +1,7 @@
-#include "trainer.h"
+#include "help.h"
 
 namespace {
-const wchar_t* g_szAsciiArt[] = {
+constexpr const wchar_t* g_szAsciiArt[] = {
     L"OOOOOOOOOOOOOOOOOOOOOOOOOOOO@OO@@OOO@O/OOO@OOO/\\@O`[OOOOO@O@@OOOOOOOOOOOOOOOOOOOOOOOO",
     L"OOOOOOOOOOOOOOOOOOOOOOOOOOO^O@@@O@OO@@O=\\OO/^\\ OOO\\O@OO@OOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
     L"OOOOOOOOOOOOOOOOOOOOOOOOOOOO\\,\\OOOOO@@@OOO^=.,/OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO",
@@ -63,7 +63,7 @@ const wchar_t* g_szAsciiArt[] = {
 
 }
 
-const wchar_t* usageText =
+const wchar_t usageText[] =
     L"1、请把我放到CSharpLoader根目录中使用，否则风灵功能无效\n\n"
     L"2、功能支持自定义快捷键、保存读取自定义常用数值（包括全部与单项）、自动记忆上次关闭程序时使用的数值等。\n\n"
     L"3、注意：因为是数显MOD的外挂小程序，如果设为一样的快捷键会造成冲突（0.3版本已完善冲突检查，如果还能设说明是个Bug体质的人）\n\n"
@@ -72,7 +72,7 @@ const wchar_t* usageText =
     L"6、待补充（其实就是懒囧）……\n\n"
     L"7、……";
 
-const wchar_t* aboutText =
+const wchar_t aboutText[] =
     L"本程序为基于黑神话悟空九禁速通委员会主席 宋迪 开发的数值显示MOD的外挂小程序\n"
     L"用于平替风灵月影的小风灵\n\n"
     L"黑神话悟空九禁速通佬 尖奕 制作\n"

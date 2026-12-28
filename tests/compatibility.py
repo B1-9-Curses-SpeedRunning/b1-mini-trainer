@@ -213,7 +213,13 @@ def editors(exe):
 
 
 if __name__=='__main__':
+    from branches import branches, startup_failure, duplicate
     old,new=compare()
+    for program in (old,new):
+        startup_failure(program.parent)
+        duplicate(old.parent,program.parent)
+    assert branches(old.parent,'reference')==branches(new.parent,'candidate')
+    file_cases(isolate(old.parent))
     legacy=mode_cases(isolate(old.parent))
     candidate=mode_cases(isolate(new.parent))
     (OUT/'compatibility.json').write_text(json.dumps(candidate,ensure_ascii=False,indent=2),encoding='utf8')

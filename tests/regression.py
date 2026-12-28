@@ -35,14 +35,12 @@ def compile_test(legacy):
         for directory in ['src','rules','thirdparty']:
             shutil.copytree(ROOT/directory,work/directory)
         shutil.copy(ROOT/'tests/slint-test.h', work)
-        view = work/'src/view.cpp'
-        code = view.read_text('utf8')
-        start = code.index('        if (msg == WM_HOTKEY')
-        view.write_text(code[:start] + '#include "slint-test.h"\n' + code[start:], encoding='utf8')
         shutil.copy(ROOT/'xmake.lua',work)
     shutil.copy(ROOT/'tests/trace.h', work)
     project = work/'xmake.lua'
     contents = project.read_text(encoding='utf-8')
+    if not legacy:
+        contents = 'add_defines("B1_RECORDER")\n'+contents
     project.write_text('add_includedirs(".")\nadd_cxxflags("/FItrace.h", {force=true})\n'+contents,encoding='utf-8')
     for args in [['f','-p','windows','-a','x64','-m','release','--vs=2019'],[]]:
         subprocess.run(['xmake',*args,'-P','.'],cwd=work,check=True)
@@ -118,6 +116,16 @@ def count(h,i):
     return send(box,326,0,0) if box else send(h,0x8001,i,0)
 
 
+def set_value(h,i,v):
+    buf = create_unicode_buffer(v)
+    box = U.GetDlgItem(h,COMBOS[i])
+    if box:
+        send(box,12,0,addressof(buf))
+    else:
+        data = (c.c_size_t * 3)(i,2*len(v),addressof(buf))
+        assert send(h,74,0,addressof(data))
+
+
 def run(exe):
     p, h = launch(exe)
     folder = exe.parent
@@ -125,13 +133,7 @@ def run(exe):
     def values():
         return read_values(h)
     def edit(i,v):
-        buf = create_unicode_buffer(v)
-        box = U.GetDlgItem(h,COMBOS[i])
-        if box:
-            send(box,12,0,addressof(buf))
-        else:
-            data = (c.c_size_t * 3)(i,2*len(v),addressof(buf))
-            assert send(h,74,0,addressof(data))
+        set_value(h,i,v)
     def markers():
         return sorted(f.name for f in folder.glob('_*') if f.is_file())
     def command(cmd, *replies):

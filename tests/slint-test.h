@@ -1,4 +1,4 @@
-// Included inside View::bridge in disposable recorder builds only.
+// Included inside SlintView::bridge in disposable recorder builds only.
 if (msg == WM_GETTEXT && wp >= 4096 && wp <= 4096 + Profile) {
     auto s = wide(view.values->row_data(wp - 4096).value());
     return lstrcpynW(reinterpret_cast<wchar_t*>(lp), s.c_str(), int(wp)) ? s.size() : 0;
@@ -7,7 +7,7 @@ if (msg == WM_COPYDATA) {
     auto& item = *reinterpret_cast<COPYDATASTRUCT*>(lp);
     if (item.dwData > Profile || !item.lpData || item.cbData > 512 || item.cbData % 2) return 0;
     // Match WM_SETTEXT in the original test, including invalid values that bypass typing filters.
-    changeInput(Field(item.dwData), std::wstring(static_cast<wchar_t*>(item.lpData), item.cbData / 2), false);
+    view.trainer.changeInput(Field(item.dwData), std::wstring(static_cast<wchar_t*>(item.lpData), item.cbData / 2), false);
     view.syncValues();
     return 1;
 }
