@@ -91,11 +91,18 @@ void HotkeyManager::clearPending()
     while (PeekMessage(&msg, window, WM_HOTKEY, WM_HOTKEY, PM_REMOVE)) {}
 }
 
-bool HotkeyManager::beginCapture()
+bool HotkeyManager::beginCapture(bool retry)
 {
-    unregisterHotkeys();
+    if (!retry) unregisterHotkeys();
+    // 原版在系统冲突提示关闭后才恢复这一项，继续录入时仍屏蔽业务。
+    if (restoreOnRetry != ActionCount) {
+        auto& k = keys[restoreOnRetry];
+        k.registered = RegisterHotKey(window, firstHotkey + restoreOnRetry, k.mods, k.key);
+        restoreOnRetry = ActionCount;
+    }
     clearPending();
     mods = vk = 0;
+    pressed.reset();
     changed = false;
     hook = SetWindowsHookEx(WH_KEYBOARD_LL, keyboardHook, GetModuleHandle(nullptr), 0);
     if (hook) recorder = this;
@@ -109,13 +116,16 @@ void HotkeyManager::endCapture()
     recorder = nullptr;
     UnhookWindowsHookEx(hook);
     hook = nullptr;
+    clearPending();
 }
 
 void HotkeyManager::captureKey(unsigned key, bool released)
 {
     if (!key || key > 0xff || key == VK_RETURN || key == VK_ESCAPE || key == VK_PROCESSKEY) return;
-    // 其他程序注册的热键可能只向前台窗口交付松键。不得覆盖已经录入的末键。
-    if (released && (vk || key == VK_CONTROL || key == VK_SHIFT || key == VK_MENU)) return;
+    // 系统热键可能只送达松键。只补记未收到按下的键，避免交错松键覆盖末键。
+    bool wasPressed = pressed[key];
+    pressed[key] = !released;
+    if (released && (wasPressed || key == VK_CONTROL || key == VK_SHIFT || key == VK_MENU)) return;
     changed = true;
     if (key == VK_CONTROL || key == VK_LCONTROL || key == VK_RCONTROL) mods |= MOD_CONTROL;
     else if (key == VK_SHIFT || key == VK_LSHIFT || key == VK_RSHIFT) mods |= MOD_SHIFT;
@@ -147,6 +157,7 @@ Feedback HotkeyManager::confirmKey(Action action)
     auto& k = keys[action];
     if (k.key != vk || k.mods != mods) {
         UINT id = firstHotkey + action;
+        unregisterHotkeys();
         clearPending();
         DWORD error = 0;
         for (int i = 0; i < 3; ++i) {
@@ -164,7 +175,7 @@ Feedback HotkeyManager::confirmKey(Action action)
             auto message = error == ERROR_HOTKEY_ALREADY_REGISTERED ?
                 L"快捷键 " + name + L" 已被其他程序占用！\n\n请选择其他按键组合。" :
                 L"注册全局快捷键失败！错误代码 " + std::to_wstring(error) + L"\n\n请尝试其他按键组合。";
-            k.registered = RegisterHotKey(window, id, k.mods, k.key);
+            restoreOnRetry = action;
             return {message, L"快捷键冲突"};
         }
     }

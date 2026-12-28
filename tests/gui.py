@@ -159,17 +159,23 @@ def interactions(exe):
         dialog(p,h,'设置快捷键')
         # A second process owns Ctrl+Shift+F15. Exercise the OS error and rollback.
         assert U.RegisterHotKey(None,1,6,126)
-        try:
-            for k in (17,16,126,13): key(d,k)
+        def retry():
+            dialog(p,h,'快捷键冲突')
+            assert U.RegisterHotKey(None,2,6,119)
+            assert U.UnregisterHotKey(None,2)
             done('快捷键冲突')
             dialog(p,h,'设置快捷键')
+            assert not U.RegisterHotKey(None,2,6,119)
+        try:
+            for k in (17,16,126,13): key(d,k)
+            retry()
             for k in (17,16): key(d,k)
+            assert post(h,257,119,0xc0000001)
             assert post(h,257,126,0xc0000001)
             key(h,13)
             dialog(p,h,'快捷键冲突')
             screenshot(h,'conflict')
-            done('快捷键冲突')
-            dialog(p,h,'设置快捷键')
+            retry()
         finally:
             U.UnregisterHotKey(None,1)
         key(d,27)
@@ -188,7 +194,9 @@ def interactions(exe):
             dialog(p,h,'设置快捷键')
             alt=vk!=9
             key(h,18 if alt else 16,alt)
+            if vk==49: assert post(h,256,50,1)
             key(h,vk,alt)
+            if vk==49: assert post(h,257,50,0xc0000001)
             key(h,13)
             done('设置成功')
             assert (stored('Modifiers'),stored('Key'))==(1 if alt else 4,vk)

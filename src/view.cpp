@@ -102,9 +102,9 @@ class SlintView {
         show(result, result.result == Feedback::Confirm ? Confirm : Notice);
     }
 
-    void record()
+    void record(bool retry = false)
     {
-        if (!hotkeys.beginCapture()) {
+        if (!hotkeys.beginCapture(retry)) {
             syncKeys();
             return show({L"无法开始快捷键录入。", L"错误"});
         }
@@ -127,7 +127,7 @@ class SlintView {
         ui->set_dialog_title({});
         dialog = None;
         if (previous == Confirm && ok) edit(field, remove, true);
-        if (previous == Retry) record();
+        if (previous == Retry) record(true);
         if (previous == Capture) {
             preview.stop();
             hotkeys.endCapture();

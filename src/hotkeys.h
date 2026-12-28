@@ -1,5 +1,6 @@
 #pragma once
 #include "client.h"
+#include <bitset>
 #include <windows.h>
 
 class ConfigStore;
@@ -20,7 +21,7 @@ public:
     std::wstring name(Action action) const;
     bool registered(Action action) const { return keys[action].registered; }
     bool reset(Action action);
-    bool beginCapture();
+    bool beginCapture(bool retry);
     void endCapture();
     void captureKey(unsigned key, bool released = false);
     std::wstring captureUpdate();
@@ -30,7 +31,9 @@ private:
     const ConfigStore& config;
     HWND window = nullptr;
     HHOOK hook = nullptr;
+    Action restoreOnRetry = ActionCount;
     UINT mods = 0, vk = 0;
+    std::bitset<256> pressed;
     bool changed = false;
     // WH_KEYBOARD_LL 回调没有上下文参数，在安装钩子的线程上分发。
     static thread_local HotkeyManager* recorder;
