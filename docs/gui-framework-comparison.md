@@ -1,8 +1,10 @@
 # Slint 与 SOUI4 单窗口验证
 
+> 历史对比。当前工程使用 [Slint 正式客户端](slint-client-release.md)，已移除 `tests/gui-comparison/`。两套原型的源码及复现命令对应提交 `b3c7917`。
+
 2026-12-28，寝室台式机，Windows x64 Release。**以能自行免费发布为前提，推荐 Slint。** 如果 SOUI 作者明确允许本项目免费公开源码、分发二进制并完成登记，优先考虑 SOUI4。它的可编辑下拉框更贴合需求，本次也做到了单文件交付。
 
-直接运行本地 `delivery/gui-comparison/` 下的 `slint-poc/slint-poc.exe` 或 `soui4-poc/soui4-poc.exe`。同名 ZIP 需完整解压。两个程序只操作内存中的示例值，重启复原，不读写游戏或正式客户端配置。
+当时的可执行文件位于 `delivery/gui-comparison/` 下的 `slint-poc/slint-poc.exe` 和 `soui4-poc/soui4-poc.exe`。两个程序只操作内存中的示例值，重启复原，不读写游戏或正式客户端配置。
 
 ## 发布条件
 
@@ -44,11 +46,11 @@
 | ![Slint 125%](gui-comparison/slint-poc.png) | ![SOUI4 125%](gui-comparison/soui4-poc.png) |
 | [添加后的下拉列表](gui-comparison/slint-poc-menu.png) · [复制粘贴和回读](gui-comparison/slint-poc-copy.png) | [添加后的独立弹窗](gui-comparison/soui4-poc-popup.png) · [复制粘贴和回读](gui-comparison/soui4-poc-copy.png) |
 
-## 最简复现
+## 在历史提交 b3c7917 复现
 
 `xrepo search slint` 和 `xrepo search soui` 均无匹配，本机 xmake-repo 为 `040a5565f`，[上游 packages/s](https://github.com/xmake-io/xmake-repo/tree/master/packages/s) 也未找到。使用 xmake 3.1.3、VS 2019 v142（14.29.30133）、Windows SDK 10.0.22621.0、CMake 4.5.2。两个应用均为 C++20、/MT、/O2，SOUI4 本体沿用原工程标准。
 
-本机已备齐 `build/gui-comparison/`。复现时将 [Slint MSVC AMD64 SDK](https://github.com/slint-ui/slint/releases/tag/v1.19.1) 用 7-Zip 解到该目录的 `slint/`，将 SOUI 4.7.0.1 源码解到 `soui-4.7.0.1/`。独立 [xmake.lua](../tests/gui-comparison/xmake.lua) 通过本地包定位 SDK，规则调用同版 slint-compiler 生成 panel.h。仓库根目录执行
+在该提交的独立工作区准备 `build/gui-comparison/`。将 [Slint MSVC AMD64 SDK](https://github.com/slint-ui/slint/releases/tag/v1.19.1) 用 7-Zip 解到该目录的 `slint/`，将 SOUI 4.7.0.1 源码解到 `soui-4.7.0.1/`。独立工程 `tests/gui-comparison/xmake.lua` 通过本地包定位 SDK，规则调用同版 slint-compiler 生成 panel.h。仓库根目录执行
 
 ```powershell
 Push-Location tests/gui-comparison

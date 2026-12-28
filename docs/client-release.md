@@ -1,14 +1,16 @@
-# 小风灵 v0.4.0 Windows x64 本地体验记录
+# 小风灵 v0.4.0 Windows x64 本地体验记录（LarkSDK 历史版）
 
-本轮交付面向本人体验。客户端已经在 Windows 交互桌面启动，真实游戏和 MOD 联动仍待本人验证。
+> 本文记录提交 `cad5b94` 的 LarkSDK 版本。下文的源码、脚本和包路径均按当时的目录列出。当前工程只构建 [Slint 客户端](slint-client-release.md)，使用方法见 [README](../README.md)。
+
+当时已在 Windows 交互桌面启动客户端，未验证真实游戏和 MOD 联动。
 
 ## 启动与数据位置
 
-解压 `delivery/b1-mini-trainer-x64.zip` 到独立可写目录，或在 `delivery/b1-mini-trainer-x64/` 双击 `b1-mini-trainer.exe`。保留两个资源目录、`lark.config` 和同目录的三个 DLL。先退出正在运行的旧版，两个版本共用单实例互斥体。
+如保留旧包，可解压 `delivery/b1-mini-trainer-x64.zip` 到独立可写目录，或在 `delivery/b1-mini-trainer-x64/` 双击 `b1-mini-trainer.exe`。保留两个资源目录、`lark.config` 和同目录的三个 DLL。先退出正在运行的旧版，两个版本共用单实例互斥体。
 
 **只看界面和配置时，请避开执行按钮、功能开关和全局热键。** 按键会发给当前前台窗口。程序没有游戏连接检测。用于实际 MOD 前请备份原文件和 `XiaoFenglingcf.ini`，按原说明部署到 CSharpLoader 根目录。开发和验证过程均未部署到游戏目录。
 
-- [构建与复测命令](../README.md) · [SDK 接入脚本](../scripts/prepare-sdk.ps1) · [打包脚本](../scripts/package.ps1)
+- 用 `git show cad5b94:README.md` 查看当时的构建与复测命令。该提交中包含 `scripts/prepare-sdk.ps1`、`scripts/msvc192` 和 `scripts/package.ps1`。
 - [可行性报告](larksdk-gui-feasibility.md) · [PoC 源码与脚本归档](larksdk-gui/archive/) · [原版基线](regression-baseline.md)
 
 ## 界面与截图
@@ -26,21 +28,21 @@
 
 ## 实现范围
 
-- [入口](../src/main.cpp) 保留互斥体和启动检查，启用 Per-Monitor V2。[界面](../src/gui/view.cpp) 使用一个 LWindowApplication 和一个主循环。LFlexLayout、LStackedView、按钮和复选框负责导航、页面和功能交互。保留系统标题栏及原生对话框。
-- 仅直接接入 SDK 的视图按 C++14 编译。业务以 C++20 编译。[控制器](../src/controller.cpp) 连接输入、命令与状态，初始化、填充下拉项和同步开关时屏蔽回调。[业务动作](../src/actions.cpp)、[数值和 INI](../src/config.cpp)、[快捷键](../src/hotkeys.cpp)、[帮助](../src/help.cpp) 不依赖 LarkSDK 类型。
+- `src/main.cpp` 保留互斥体和启动检查，启用 Per-Monitor V2。`src/gui/view.cpp` 使用一个 LWindowApplication 和一个主循环。LFlexLayout、LStackedView、按钮和复选框负责导航、页面和功能交互。保留系统标题栏及原生对话框。
+- 仅直接接入 SDK 的视图按 C++14 编译。业务以 C++20 编译。`src/controller.cpp` 连接输入、命令与状态，初始化、填充下拉项和同步开关时屏蔽回调。`src/actions.cpp`、`src/config.cpp`、`src/hotkeys.cpp`、`src/help.cpp` 不依赖 LarkSDK 类型。
 - 八个数值和一个配置名使用 Win32 可编辑组合框，保留原生编辑、选区、剪贴板和输入法路径。布局重算时还原文字和选区，以免系统按预设前缀补全，例如把 12 改成 129。系统消息通过主窗口子类接入，未修改 SDK 仓库。
-- [xmake](../xmake.lua) 链接静态 LarkGUI、Core、Util 及字体和图片相关库。SDK 源码由指定 Git 提交导出，依赖版本见 [Conan 锁文件](../scripts/conan.lock)。关闭 Cairo、OpenGL、GTest。离线复建需要本地 SDK 仓库、工具链及对应的 Conan 包缓存，不依赖调研期构建目录。
+- `xmake.lua` 链接静态 LarkGUI、Core、Util 及字体和图片相关库。SDK 源码由指定 Git 提交导出，依赖版本见 `scripts/conan.lock`。关闭 Cairo、OpenGL、GTest。离线复建需要本地 SDK 仓库、工具链及对应的 Conan 包缓存，不依赖调研期构建目录。
 
 ## 测试结论与边界
 
 | 检查对象 | 执行与结果 |
 | --- | --- |
-| [原版与本版对照](../tests/regression.py) | 从 9f0c484 和当前源码分别编译隔离版。19 项快照含 136 条改名与按键事件，新旧结果一致。覆盖七个按钮和七个热键消息、越界与非法输入、两步设置血量、四灾部分失败、八项常用值增删、配置保护、覆盖及删除确认、重启和关闭还原。[原始快照](regression-baseline.json) · [比对日志](client/regression.txt) |
-| [旧配置与异常](../tests/compatibility.py) | UTF-16 旧档、空字段、快捷键注册失败回退、缺棍势或血上限文件、异常终止后重启、重复前缀逐项与旧版比对。确认初始化与录入期间七个热键消息均未触发业务。另点击七个实际 Lark 操作控件，核对标记与前 40 条事件。[记录](client/compatibility.json) |
-| [正式包交互](../tests/gui.py) | 四页切换、选中项、输入框可见性和尺寸检查通过。下拉选择、Tab、回车、字数限制、中文选区替换、配置持久化、七项录入与恢复、保留键和重复键冲突、其他进程占键后拒绝冲突并恢复原键、Esc、说明、关于、重复启动、还原、标题栏命中、移动及 Alt+F4 消息通过。[日志](client/gui-log.txt) |
+| 原版与本版对照 `tests/regression.py` | 从 `9f0c484` 和 LarkSDK 版源码分别编译隔离版。19 项快照含 136 条改名与按键事件，新旧结果一致。覆盖七个按钮和七个热键消息、越界与非法输入、两步设置血量、四灾部分失败、八项常用值增删、配置保护、覆盖及删除确认、重启和关闭还原。[原始快照](regression-baseline.json) · [比对日志](client/regression.txt) |
+| 旧配置与异常 `tests/compatibility.py` | UTF-16 旧档、空字段、快捷键注册失败回退、缺棍势或血上限文件、异常终止后重启、重复前缀逐项与旧版比对。确认初始化与录入期间七个热键消息均未触发业务。另点击七个实际 Lark 操作控件，核对标记与前 40 条事件。[记录](client/compatibility.json) |
+| 正式包交互 `tests/gui.py` | 四页切换、选中项、输入框可见性和尺寸检查通过。下拉选择、Tab、回车、字数限制、中文选区替换、配置持久化、七项录入与恢复、保留键和重复键冲突、其他进程占键后拒绝冲突并恢复原键、Esc、说明、关于、重复启动、还原、标题栏命中、移动及 Alt+F4 消息通过。[日志](client/gui-log.txt) |
 | 桌面复核 | 查看实机截图，核对文字、控件间距、焦点和开关。单独用 WM_COPY 和 WM_PASTE 在隔离客户端验证中文复制粘贴。中文提交消息 WM_IME_CHAR、存档和重启通过。尝试用合成字母输入调出拼音候选时只收到拉丁字符，候选窗和真实选词仍未验证。 |
 
-对照测试通过 [测试头](../tests/trace.h) 拦截发键，真实执行隔离目录内的文件改名和 INI 读写。正式包保留实际发键，自动化只操作页面、编辑和窗口。快捷键执行测试使用 WM_HOTKEY，录入测试投递到录入对话框。物理键盘钩子、全局热键与真实游戏接收、鼠标跨屏拖动、外部链接目标和全新系统环境尚未验证。
+对照测试通过测试头 `tests/trace.h` 拦截发键，真实执行隔离目录内的文件改名和 INI 读写。正式包保留实际发键，自动化只操作页面、编辑和窗口。快捷键执行测试使用 WM_HOTKEY，录入测试投递到录入对话框。物理键盘钩子、全局热键与真实游戏接收、鼠标跨屏拖动、外部链接目标和全新系统环境尚未验证。
 
 ## 保留的历史行为
 
@@ -53,7 +55,7 @@
 
 ## 运行包与性能
 
-[逐文件体积和 SHA-256](client/package.json) · [EXE 导入清单](client/imports.txt) · [采样脚本](../tests/performance.py) · [正式包数据](client/performance.json)
+[逐文件体积和 SHA-256](client/package.json) · [EXE 导入清单](client/imports.txt) · 采样脚本 `tests/performance.py` · [正式包数据](client/performance.json)
 
 供比较的精简口径包括 EXE 和四个资源文件。交付目录另外附带 MSVCP140.dll、VCRUNTIME140.dll、VCRUNTIME140_1.dll，共 704,120 字节。其余直接依赖由 Windows 提供，包括 KERNEL32、USER32、GDI32、SHELL32、COMCTL32 和 UCRT。程序使用系统中文字体。ZIP 与目录内 8 个文件逐一校验一致。
 
@@ -78,7 +80,7 @@
 CPU 按进程用户态和内核态时间之和除以实际观测时间换算为单核百分比。每 30 秒检查进程、窗口和消息响应。没有为正式程序添加采样定时器。
 
 - 日常桌面完成 100 次页面切换，继续采样 300 秒，窗口响应正常并正常关闭。工作集从 35.62 MiB 到 54.31 MiB，私有内存从 16.65 MiB 到 19.15 MiB。90–120 秒间出现 Windows Shell、Launcher 等新增模块。测试 INI 在采样期间有写入，整段 CPU 平均 1.0104%，不能据此判断纯空闲开销。后 150 秒 CPU 累计时间没有可测增长。更早一轮 [中断记录](client/performance-interrupted.json) 仅采至 210 秒，不计作通过。
-- 日常桌面两轮最小化采样中止。复测确定其中一次在 30 秒时窗口已恢复且仍响应，恢复来源未确定。随后连续三次短测，分别维持 3 秒、6 秒、6 秒，均由测试脚本还原。另用 [独立桌面脚本](../tests/desktop.py) 隔离前台交互，未切换用户桌面。
+- 日常桌面两轮最小化采样中止。复测确定其中一次在 30 秒时窗口已恢复且仍响应，恢复来源未确定。随后连续三次短测，分别维持 3 秒、6 秒、6 秒，均由测试脚本还原。另用独立桌面脚本 `tests/desktop.py` 隔离前台交互，未切换用户桌面。
 - [独立桌面复测](client/performance-isolated.json) 同样切换 100 次页面，静置 300 秒。11 个采样点均响应且测试 INI 未变化，单核 CPU 平均 **0.0365%**。工作集 48.96 → 49.01 MiB，私有内存 19.76 → 19.56 MiB，句柄 373 → 355，GDI 对象保持 51 个，正常关闭。这个环境在启动一秒后的工作集中位数就已达 47.20 MiB，因此将两种桌面的结果分列。现有数据未能确定日常桌面的内存跳升和窗口恢复由什么触发。
 - [独立桌面最小化](client/minimized.json) 观测 120 秒，五次检查均处于最小化状态、能响应消息并最终正常退出。单核 CPU 平均 0.0521%，结束时工作集 47.68 MiB，私有内存 19.39 MiB。两项独立桌面测试仅覆盖数分钟，无法证明数小时或整晚运行稳定。
 

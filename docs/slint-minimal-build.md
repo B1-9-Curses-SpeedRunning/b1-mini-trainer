@@ -1,6 +1,8 @@
 # Slint 1.19.1 精简构建实测
 
-2026-12-28，寝室台式机，Windows x64 Release。**推荐 Winit + Software 静态版**。直接运行 [slint-poc.exe](../delivery/slint-minimal/static/slint-poc.exe)，或解压 [static.zip](../delivery/slint-minimal/static.zip)。单 EXE 9.450 MiB，较原便携包减少 68.10%，达到了 10 MiB 目标。保留无障碍支持，未继续尝试更激进的参数或修改上游源码。
+> 历史原型。下文的 `tests/gui-comparison/` 和复现命令对应提交 `cade1a0`。当前工程已删除该目录，正式客户端使用[项目内 Slint 包](../thirdparty/slint/xmake.lua)，构建和测试见 [README](../README.md)。
+
+2026-12-28，寝室台式机，Windows x64 Release。**推荐 Winit + Software 静态版**。当时的本地静态包为 `delivery/slint-minimal/static.zip`，解压后运行 `slint-poc.exe`。单 EXE 9.450 MiB，较原便携包减少 68.10%，达到了 10 MiB 目标。保留无障碍支持，未继续尝试更激进的参数或修改上游源码。
 
 ## 同一窗口的交付成本
 
@@ -8,10 +10,10 @@
 
 | 构建 | EXE | Slint DLL | 完整包 | 包降幅 | ZIP | ZIP 降幅 | DLL 数 | 稳定工作集 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| [原 SDK](../delivery/gui-comparison/slint-poc.zip) | 0.626 | 28.328 | 29.625 | — | 13.780 | — | 4 | 24.93 |
-| [A · Software 动态](../delivery/slint-minimal/software.zip) | 0.626 | 9.750 | 10.470 | 64.66% | 5.510 | 60.02% | 2 | 22.61 |
-| [B · FemtoVG 动态](../delivery/slint-minimal/femtovg.zip) | 0.626 | 9.615 | 10.335 | 65.11% | 5.467 | 60.33% | 2 | 62.71 |
-| [A · Software 静态](../delivery/slint-minimal/static.zip) | 9.450 | 内置 | 9.450 | 68.10% | 5.048 | 63.37% | 0 | 22.31 |
+| 原 SDK | 0.626 | 28.328 | 29.625 | — | 13.780 | — | 4 | 24.93 |
+| A · Software 动态 | 0.626 | 9.750 | 10.470 | 64.66% | 5.510 | 60.02% | 2 | 22.61 |
+| B · FemtoVG 动态 | 0.626 | 9.615 | 10.335 | 65.11% | 5.467 | 60.33% | 2 | 62.71 |
+| A · Software 静态 | 9.450 | 内置 | 9.450 | 68.10% | 5.048 | 63.37% | 0 | 22.31 |
 
 原版随带 `slint_cpp.dll`、`msvcp140.dll`、`vcruntime140.dll`、`vcruntime140_1.dll`。两种精简动态版各带 `slint_cpp.dll`、`vcruntime140.dll`。静态版比 A 动态版再省 9.74%，只需 Windows 系统库和系统字体。所有版本使用独立目录，工作目录设在包外，PATH 仅保留 System32，核对了进程实际加载的包内模块。
 
@@ -36,9 +38,9 @@
 
 原版、A 动态和 A 静态的启动客户区截图逐字节相同。未做连续组词、读屏器、跨机器或长期稳定性验收。仅测试内存示例，不涉及游戏或正式客户端。
 
-## 复现
+## 在历史提交 cade1a0 复现
 
-本机使用 VS 2019 v142 14.29.30133、Windows SDK 10.0.22621.0、Rust 1.101.0 MSVC x64、CMake 4.5.2、xmake 3.1.3、Python 3.11.15。沿用原 PoC 的 [1.19.1 Windows MSVC AMD64 SDK](https://github.com/slint-ui/slint/releases/tag/v1.19.1)，编译器路径为 `build/gui-comparison/slint/bin/slint-compiler.exe`。从仓库根目录运行。
+本机使用 VS 2019 v142 14.29.30133、Windows SDK 10.0.22621.0、Rust 1.101.0 MSVC x64、CMake 4.5.2、xmake 3.1.3、Python 3.11.15。沿用原 PoC 的 [1.19.1 Windows MSVC AMD64 SDK](https://github.com/slint-ui/slint/releases/tag/v1.19.1)，编译器路径为 `build/gui-comparison/slint/bin/slint-compiler.exe`。从该提交的独立工作区根目录运行。`--minimal` 还需要原始 PoC 的 `delivery/gui-comparison/slint-poc/`，见[原型对比记录](gui-framework-comparison.md)。
 
 ```powershell
 # 只生成推荐包
@@ -48,7 +50,7 @@ python tests/gui-comparison/slint/minimal.py software femtovg static
 python tests/gui-comparison/smoke.py --minimal
 ```
 
-[构建脚本](../tests/gui-comparison/slint/minimal.py)检查编译器版本，按 SHA-256 核对 Slint 1.19.1、Corrosion 0.6.1 源码归档，缺失时下载。CMake 只构建运行库，Cargo 使用上游锁文件。[xmake 工程](../tests/gui-comparison/xmake.lua)按 `--slint_variant` 选择头文件和链接库，沿用原 `.slint` 生成规则。脚本仅构建 `slint-poc`，分目录输出并打 ZIP。切回原版配置可在 `tests/gui-comparison` 执行 `xmake f -P . -p windows -a x64 -m release --vs=2019 --slint_variant=official -o build`。
+`tests/gui-comparison/slint/minimal.py` 检查编译器版本，按 SHA-256 核对 Slint 1.19.1、Corrosion 0.6.1 源码归档，缺失时下载。CMake 只构建运行库，Cargo 使用上游锁文件。`tests/gui-comparison/xmake.lua` 按 `--slint_variant` 选择头文件和链接库，沿用原 `.slint` 生成规则。脚本仅构建 `slint-poc`，分目录输出并打 ZIP。切回原版配置可在 `tests/gui-comparison` 执行 `xmake f -P . -p windows -a x64 -m release --vs=2019 --slint_variant=official -o build`。
 
 首次 Cargo Release 日志耗时分别为 A 动态 105 秒、B 动态 82 秒、A 静态 83 秒，部分任务重叠，后两次复用下载缓存。三组构建目录合计约 2.71 GiB，不计源码及全局缓存。重复打包时各组 Cargo 均不足 1 秒，另有 CMake、xmake 和压缩开销。
 

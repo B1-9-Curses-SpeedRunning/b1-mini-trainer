@@ -1,8 +1,10 @@
 # 小风灵 v0.4.0 · Slint 客户端交付记录
 
-2026-12-28，寝室台式机，Windows x64。交付供本人体验和审核，保留 [LarkSDK 版](client-release.md)、[原始 PoC](gui-framework-comparison.md) 和 [精简构建](slint-minimal-build.md)。
+2026-12-28，寝室台式机，Windows x64。交付供本人体验和审核，当前工程只构建 Slint 客户端。[LarkSDK 版](client-release.md)、[原始 PoC](gui-framework-comparison.md) 和 [精简构建](slint-minimal-build.md) 保留为历史记录。
 
-[启动 EXE](../delivery/slint-client/b1-mini-trainer-x64/b1-mini-trainer.exe) · [便携包](../delivery/slint-client/b1-mini-trainer-x64.zip) · [体验说明](../scripts/体验说明.txt) · [大小与 SHA-256](slint-client/package.json) · [构建命令](../README.md)
+[构建、测试与打包](../README.md) · [体验说明](../scripts/体验说明.txt) · [大小与 SHA-256](slint-client/package.json)
+
+默认交付目录为 `delivery/slint-client/`，内含 `b1-mini-trainer-x64/b1-mini-trainer.exe` 和 `b1-mini-trainer-x64.zip`。这些文件由本地打包生成。
 
 **先退出其他版本，在单独的可写目录体验。** 程序在 EXE 旁创建八个标记文件并读写 `XiaoFenglingcf.ini`。原版没有游戏前台校验，只有录入快捷键时检查前台窗口。执行、开关和全局快捷键有误发到其他应用的风险。测试没有接入真实游戏或 MOD。
 
@@ -27,10 +29,12 @@
 - 通过 `package.tools.cmake.install` 运行上游 api/cpp 构建。本机生成器为 Ninja，编译和链接使用 MSVC。Cargo 实际使用 `--locked --no-default-features --features=backend-winit,renderer-software,accessibility,std --crate-type=staticlib`。Release 优化为 s、fat LTO、一个 codegen unit、strip symbols，Rust 目标启用 +crt-static。关闭解释器、Skia、FemtoVG、托盘、测试与内建编译器构建。保留系统字体、输入法、剪贴板和 AccessKit。Cargo 运行库编译耗时约 80 秒。应用明确选择 winit-software。
 - [生成规则](../rules/slint.lua) 在编译对象前生成单个头文件，使用 Fluent、edition 1.19 和 embed-files。读取编译器 depfile，按 Windows 盘符切分带空格的绝对路径。在有空格的项目副本以 8 路并行实测，入口、导入文件、带空格的嵌入 SVG 分别改变时，各重新生成一次并重编视图。仅触碰 controller.cpp 及两轮空构建均未运行 slint-compiler 或 Cargo。正式 Release 全量重编约 6.9 秒，空构建约 0.03 秒。
 - 参考 CrossDesk dev 的 [包](https://github.com/kunkundi/crossdesk/blob/dev/deps/thirdparty/slint/xmake.lua)、[规则](https://github.com/kunkundi/crossdesk/blob/dev/apps/desktop/xmake/rules/slint.lua)、[依赖](https://github.com/kunkundi/crossdesk/blob/dev/apps/desktop/xmake/options.lua)和[目标](https://github.com/kunkundi/crossdesk/blob/dev/apps/desktop/xmake/targets.lua)的职责划分，按本项目静态验证参数独立实现。未复制 GPL 源码、移植远程桌面补丁或修改两个框架的源码。
-- [Slint 界面](../src/gui/trainer-ui.slint)与[组合控件](../src/gui/controls.slint)处理页面、焦点和选区。保留标准 LineEdit 覆盖 ComboBox 文字区的方式。新增值时文字可能不变，选中索引须单独同步。[视图](../src/gui/view.cpp)在 Winit 事件循环开始后取 HWND，连接 Slint 模型与[控制器](../src/controller.cpp)。实测在 Winit 点击回调中直接打开原生模态框会出现已激活却不可见的问题。现投递给本窗口，在 Win32 消息处理中打开，已验证提示、确认、录入和取消。
-- 保留必要 Win32 代码用于互斥体、DPI 感知、图标、窗口消息、全局热键、录入钩子、确认框、UTF 转换、INI、文件和系统发键。移除旧界面手绘、原生组合框及子类、焦点遍历、手工 DPI 布局、说明及关于的原生对话框。将来换回 LarkSDK 可替换 src/gui、runUi 和 xmake 包及规则，保留 actions、config、hotkeys、帮助材料及控制器。
+- [Slint 界面](../src/trainer-ui.slint)与[组合控件](../src/controls.slint)处理页面、焦点和选区。保留标准 LineEdit 覆盖 ComboBox 文字区的方式。新增值时文字可能不变，选中索引须单独同步。[视图](../src/view.cpp)在 Winit 事件循环开始后取 HWND，连接 Slint 模型与[控制器](../src/controller.cpp)。实测在 Winit 点击回调中直接打开原生模态框会出现已激活却不可见的问题。现投递给本窗口，在 Win32 消息处理中打开，已验证提示、确认、录入和取消。
+- 保留必要 Win32 代码用于互斥体、DPI 感知、图标、窗口消息、全局热键、录入钩子、确认框、UTF 转换、INI、文件和系统发键。移除旧界面手绘、原生组合框及子类、焦点遍历、手工 DPI 布局、说明及关于的原生对话框。Windows 资源见 [src/xiaofengling.rc](../src/xiaofengling.rc)。
 
 ## 回归证据
+
+在仓库根目录执行 `xmake test`。源码目录调整后，使用独立 Windows 桌面复测，`incremental` 和 `client` 两组均通过，耗时 66.14 秒。前者检查 Slint 增量构建，后者串行执行下表前三项。截图和兼容性结果写入 `build/tests/`。下表的中文输入和后文的性能数据来自交付时的专项测试。
 
 [运行摘录](slint-client/checks.txt) · [原版基线](regression-baseline.json) · [异常兼容样本](slint-client/compatibility.json)
 
@@ -45,7 +49,7 @@
 
 ## 性能与包体
 
-同机重新解压四份 ZIP，大小和工作集均为 MiB。便携目录按首次启动前全部文件求和。两个正式客户端包含四页业务。两个 PoC 只演示控件，客户区也更小。
+交付时在同一台机器上重新解压四份 ZIP，大小和工作集均为 MiB。便携目录按首次启动前全部文件求和。两个正式客户端包含四页业务。两个 PoC 只演示控件，客户区也更小。
 
 | 包与原始记录 | 客户区 px | EXE | 便携目录 | ZIP | DLL 数 | 响应 ms | 启动工作集 | 稳定工作集 | 空闲 CPU | 最小化 CPU |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -54,7 +58,9 @@
 | [Slint 静态 PoC](slint-client/minimal.json) | 600 × 325 | 9.450 | 9.450 | 5.048 | 0 | 69.72 | 35.20 | 35.19 | 0% | 0% |
 | [Slint 正式版](slint-client/client.json) | 1150 × 650 | 10.122 | 10.281 | 5.384 | 0 | 67.62 | 38.46 | 38.54 | 0.0781% | 0% |
 
-[测量脚本](../tests/performance.py) 的 compare 模式在独立 Win32 桌面、120 DPI 下依次启动各包。每包使用单独的中文临时目录，工作目录在包外，PATH 仅含 System32。六次启动舍弃第一次，取后五次中位数。响应从创建进程前计至可见主窗口响应 WM_NULL，含 5 ms 轮询间隔，不能代表首帧绘制或冷启动。启动工作集在响应约 1 秒后读取。最后一次启动约 15 秒后，每隔半秒取工作集，共五次取中位数。曾因两个版本共用互斥体测到重复启动提示，已丢弃该组，增加主窗口校验并串行重测。
+当前[测量脚本](../tests/performance.py) 支持 `client`、`original` 和 `minimal`，分别对应 Slint 正式版、原始 PoC 和静态 PoC。LarkSDK 一行保留原始测量结果，含 `lark` 参数的旧脚本可用 `git show 497a6ac:tests/performance.py` 查看。
+
+当时的 compare 模式在独立 Win32 桌面、120 DPI 下依次启动各包。每包使用单独的中文临时目录，工作目录在包外，PATH 仅含 System32。六次启动舍弃第一次，取后五次中位数。响应从创建进程前计至可见主窗口响应 WM_NULL，含 5 ms 轮询间隔，不能代表首帧绘制或冷启动。启动工作集在响应约 1 秒后读取。最后一次启动约 15 秒后，每隔半秒取工作集，共五次取中位数。曾因两个版本共用互斥体测到重复启动提示，已丢弃该组，增加主窗口校验并串行重测。
 
 空闲和最小化各观察 20 秒，每 5 秒检查窗口。CPU 按进程用户态与内核态时间增量除以实际时长计算，单核满载为 100%。0% 表示窗口期内未测到增量。正式版空闲前后句柄从 414 降至 408，GDI 对象保持 49，最小化后两项均无增长。四包均能还原并正常退出。短测期间机器有其他构建活动，毫秒级差异仅供参考。此前静态 PoC 在日常桌面记录的 22.31 MiB 保留在[原报告](slint-minimal-build.md)，本表统一使用本轮实测。
 
@@ -66,7 +72,7 @@
 
 完整 ZIP 有六个文件，包括正式 EXE、体验说明和四份[许可及声明](../thirdparty/slint/notices/)。其中保留 Slint 许可原文、未修改的 Made With Slint 标志所用 CC BY-ND 4.0 声明、Inter 字体 OFL 及第三方声明。按静态构建生成的 Cargo 目标依赖记录（包缓存 share/slint/crates.txt）与同版官方 SDK 声明核对 209 个注册表依赖，补入本地依赖中的 46 份许可或通知文本，并列明 Fluent 图标和 Rust 标准库。清单可能包含被链接优化移除的项。
 
-仓库根目录未发现项目独立许可证，本次未变更项目授权。公开发布前仍需确认项目及原有图标、文案的分发权限，并复核 CRT 和第三方声明。交付目录中的截图与校验清单独立于运行包。
+仓库根目录未发现项目独立许可证，本次未变更项目授权。公开发布前仍需确认项目及原有图标、文案的分发权限，并复核 CRT 和第三方声明。截图和校验清单保存在 [docs/slint-client/](slint-client/) 中，独立于运行包。
 
 ## 留待体验
 

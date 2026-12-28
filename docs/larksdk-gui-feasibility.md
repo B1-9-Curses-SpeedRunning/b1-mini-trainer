@@ -1,6 +1,8 @@
 # 小风灵 GUI 重构可行性调研
 
-2026-12-27 · Windows x64 Release · **调研完成，待人工审核**
+2026-12-27 · Windows x64 Release · 历史调研
+
+> 下面的建议和计划保留调研时的判断。后续先完成了 [LarkSDK 版](client-release.md)，再迁移至 [Slint](slint-client-release.md)。当前构建与测试见 [README](../README.md)。
 
 ## 结论
 
@@ -24,7 +26,7 @@
 
 | 标识 | 源码基线 |
 |---|---|
-| 应用 | `D:\Workspace\b1-mini-trainer` · `9f0c484aceec7762967b6fd0552766c267be0447`。下文 `main.cpp` 指 [src/main.cpp](../src/main.cpp)，界面资源见 [src/XiaoFengling.rc](../src/XiaoFengling.rc)，构建入口见 [xmake.lua](../xmake.lua)。`reference/` 未参与构建 |
+| 应用 | `D:\Workspace\b1-mini-trainer` · `9f0c484aceec7762967b6fd0552766c267be0447`。下文引用该提交的 `src/main.cpp`、`src/XiaoFengling.rc` 和 `xmake.lua`，例如用 `git show 9f0c484:src/main.cpp` 查看原版源码。`reference/` 未参与构建 |
 | SDK | `D:\Workspace\lark5\larksdk-github` · `b1907aaa885b631974b5f6467e0f2b0a6f69e1f2`。下文 `GUI/`、`Core/`、`Util/` 分别指该仓库的 `src/lark-gui/`、`src/lark-core/`、`src/lark-util/`。`snippet/`、`test/` 和 CMake 文件相对于 SDK 根目录 |
 | 验证范围 | 两个项目各取副本。只在临时目录构建，使用本机已有依赖，未运行原修改器或游戏，未读写真实 INI 和 MOD 文件。对照原目录核验了 590 个 SDK 文件和 5 个应用文件的哈希。应用仓库仅新增本报告及证据，SDK 仓库无改动 |
 
@@ -73,7 +75,7 @@
 
 ### 3.1 保持 xmake 独立构建
 
-应用 [xmake.lua](../xmake.lua) 第 5–15 行使用 `win.sdk.application`、C++20、UTF-8、异常、Unicode、`/sdl` 和 `MDd / MD`。SDK 顶层 `CMakeLists.txt:7–20,69–79,98–112` 声明 C++11、动态 CRT 和静态/共享选项，`conanfile.py:50–74` 为 MSVC 选择 C++14。本次生成的工程实际为 `stdcpp14 / MultiThreadedDLL / MaxSpeed`。详细编译参数、失败信息见[构建记录](larksdk-gui/build.txt)。
+原版 `xmake.lua` 第 5–15 行使用 `win.sdk.application`、C++20、UTF-8、异常、Unicode、`/sdl` 和 `MDd / MD`。SDK 顶层 `CMakeLists.txt:7–20,69–79,98–112` 声明 C++11、动态 CRT 和静态/共享选项，`conanfile.py:50–74` 为 MSVC 选择 C++14。本次生成的工程实际为 `stdcpp14 / MultiThreadedDLL / MaxSpeed`。详细编译参数、失败信息见[构建记录](larksdk-gui/build.txt)。
 
 **推荐的最小改动**是 SDK 单独发布预编译开发包，应用通过 xmake 消费。界面代码编译为 `object` 目标，主目标保持 C++20。跨目标只传简单值或由调用方持有的文本缓冲，避免公开 SDK 头文件、容器或跨模块转移分配器所有权。验证程序只跨越一个 `int runUi()` 函数，尚未覆盖真实业务类型。下面是经验证的静态接入要点，路径相对于隔离样例，保留原工程其余选项。
 
