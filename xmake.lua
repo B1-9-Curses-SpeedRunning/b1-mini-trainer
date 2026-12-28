@@ -20,3 +20,22 @@ target("b1-mini-trainer")
     add_headerfiles("src/*.h")
     add_files("src/*.cpp", "src/*.rc", "src/trainer-ui.slint")
     add_syslinks("comctl32", "shell32")
+
+    add_tests("incremental", {runargs = {"incremental"}})
+    -- The original and Slint clients share a single-instance mutex.
+    add_tests("client", {runargs = {"regression", "compatibility", "gui"}})
+    on_test(function (target, test)
+        os.mkdir("build")
+        for _, name in ipairs(test.runargs) do
+            local args = {"tests/" .. name .. ".py"}
+            if name == "gui" then
+                table.insert(args, target:targetdir())
+            end
+            local code = os.execv("python", args, {try = true, setenvs = {B1_TEST_OUTPUT = "build/tests"}})
+            if code ~= 0 then
+                test.errors = args[1] .. " failed"
+                return false
+            end
+        end
+        return true
+    end)

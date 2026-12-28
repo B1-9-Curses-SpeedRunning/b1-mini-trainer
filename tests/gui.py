@@ -12,7 +12,7 @@ import time
 from PIL import Image
 from regression import ROOT, BUILD, EXE, U, launch, wait_for, window, text, send, post
 
-OUT = ROOT/'docs/slint-client'
+OUT = Path(os.environ.get('B1_TEST_OUTPUT', ROOT/'docs/slint-client'))
 OUT.mkdir(exist_ok=True)
 G = windll.gdi32
 
