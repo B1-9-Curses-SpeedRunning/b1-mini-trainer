@@ -3,6 +3,7 @@ from ctypes import (WINFUNCTYPE, c_bool, c_longlong, c_void_p, c_uint,
                     byref, create_unicode_buffer, windll, addressof)
 from pathlib import Path
 import configparser
+import ctypes as c
 import json
 import shutil
 import subprocess
@@ -27,17 +28,27 @@ def compile_test(legacy):
         subprocess.run(['git','archive','9f0c484','src','xmake.lua','-o',work/'old.tar'],cwd=ROOT,check=True)
         subprocess.run(['tar','-xf','old.tar'],cwd=work,check=True)
     else:
-        shutil.copytree(ROOT/'src',work/'src')
+        for directory in ['src','rules','thirdparty']:
+            shutil.copytree(ROOT/directory,work/directory)
+        shutil.copy(ROOT/'tests/slint-test.h', work)
+        view = work/'src/gui/view.cpp'
+        code = view.read_text('utf8')
+        start = code.index('        if (msg == WM_HOTKEY')
+        view.write_text(code[:start] + '#include "slint-test.h"\n' + code[start:], encoding='utf8')
         shutil.copy(ROOT/'xmake.lua',work)
     shutil.copy(ROOT/'tests/trace.h', work)
     project = work/'xmake.lua'
-    contents = project.read_text(encoding='utf-8').replace('"build/lark/', '"'+BUILD.as_posix()+'/lark/')
+    contents = project.read_text(encoding='utf-8')
     project.write_text('add_includedirs(".")\nadd_cxxflags("/FItrace.h", {force=true})\n'+contents,encoding='utf-8')
     for args in [['f','-p','windows','-a','x64','-m','release','--vs=2019'],[]]:
         subprocess.run(['xmake',*args,'-P','.'],cwd=work,check=True)
     exe = next(work.rglob(EXE))
     data = exe.read_bytes()
-    if b'keybd_event' in data or b'SendInput' in data or 'actions.txt'.encode('utf-16-le') not in data:
+    # Slint itself imports SendInput. Check every application object before linking it into a test run.
+    objects = list(work.rglob('*.cpp.obj'))
+    if (not objects or b'keybd_event' in data or (legacy and b'SendInput' in data)
+            or any(b'SendInput' in obj.read_bytes() for obj in objects)
+            or 'actions.txt'.encode('utf-16-le') not in data):
         raise RuntimeError("Refusing to run a test build without the input recorder")
     return exe
 
@@ -66,19 +77,20 @@ def window(pid, exclude=0):
         U.GetWindowThreadProcessId(h, byref(owner))
         buf = create_unicode_buffer(128)
         U.GetClassNameW(h,buf,128)
-        if h != exclude and owner.value == pid and U.IsWindowVisible(h) and (buf.value=="#32770" or (not exclude and U.GetDlgItem(h,1021))):
+        if h != exclude and owner.value == pid and U.IsWindowVisible(h) and (buf.value=="#32770" or
+                (not exclude and (U.GetDlgItem(h,1021) or text(h) in ('小风灵v0.4.0','Slint  ·  控件体验')))):
             found.append(h)
         return True
     U.EnumWindows(check, 0)
     return found[0] if found else None
 
 
-def launch(exe):
-    p = subprocess.Popen([exe],cwd=exe.parent)
+def launch(exe, env=None):
+    p = subprocess.Popen([exe],cwd=exe.parent,env=env)
     try:
         h = wait_for(lambda: window(p.pid))
         send(h,0,0,0)
-        wait_for(lambda: U.GetDlgItem(h,1021))
+        wait_for(lambda: U.GetDlgItem(h,1021) or text(h)=='小风灵v0.4.0')
         return p,h
     except Exception:
         if p.poll() is None:
@@ -86,14 +98,36 @@ def launch(exe):
         raise
 
 
+def read_values(h):
+    if U.GetDlgItem(h,1021):
+        return [text(U.GetDlgItem(h,i)) for i in COMBOS]
+    buf = create_unicode_buffer(4110)
+    result = []
+    for i in range(len(COMBOS)):
+        send(h,13,4096+i,addressof(buf))
+        result.append(buf.value)
+    return result
+
+
+def count(h,i):
+    box = U.GetDlgItem(h,COMBOS[i])
+    return send(box,326,0,0) if box else send(h,0x8001,i,0)
+
+
 def run(exe):
     p, h = launch(exe)
     folder = exe.parent
     ini = folder/'XiaoFenglingcf.ini'
     def values():
-        return [text(U.GetDlgItem(h,i)) for i in COMBOS]
+        return read_values(h)
     def edit(i,v):
-        send(U.GetDlgItem(h,COMBOS[i]),12,0,addressof(create_unicode_buffer(v)))
+        buf = create_unicode_buffer(v)
+        box = U.GetDlgItem(h,COMBOS[i])
+        if box:
+            send(box,12,0,addressof(buf))
+        else:
+            data = (c.c_size_t * 3)(i,2*len(v),addressof(buf))
+            assert send(h,74,0,addressof(data))
     def markers():
         return sorted(f.name for f in folder.glob('_*') if f.is_file())
     def command(cmd, *replies):
@@ -113,8 +147,11 @@ def run(exe):
     def select(index,item):
         ident = COMBOS[index]
         box = U.GetDlgItem(h,ident)
-        assert send(box,334,item,0)==item
-        command(ident | 65536)
+        if box:
+            assert send(box,334,item,0)==item
+            command(ident | 65536)
+        else:
+            assert send(h,0x8002,index,item)
     def close():
         post(h,16,0,0)
         assert p.wait(5)==0
@@ -178,7 +215,7 @@ def run(exe):
         results['ini']=snapshot()
         p,h=launch(exe)
         results['restart']=values()
-        results['counts']=[send(U.GetDlgItem(h,i),326,0,0) for i in COMBOS]
+        results['counts']=[count(h,i) for i in range(len(COMBOS))]
         command(1022,7)
         command(1022,6,1)
         for i,cmd in enumerate([1042,1044,1046,1049,1051,1053,1039,1056]):
@@ -209,5 +246,6 @@ if __name__=='__main__':
                 break
         else:
             assert baseline==data, [k for k in baseline if baseline[k]!=data[k]]
+            assert data == json.loads((ROOT/'docs/regression-baseline.json').read_text('utf8'))
             print('MATCH',len(data),'snapshots',len(data['actions']),'move/key events')
 

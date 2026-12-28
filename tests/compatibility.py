@@ -1,8 +1,8 @@
-"""Compare additional damaged/legacy cases and click the actual Lark controls in an instrumented build."""
+"""Compare additional damaged/legacy cases and click the actual Slint controls in an instrumented build."""
 import json
 import time
-from gui import click, close, dialog, isolate, screenshot, OUT
-from regression import U, send, post, text, launch, wait_for, COMBOS, ROOT, compile_test
+from gui import click, close, dialog, dismiss, isolate, screenshot, OUT
+from regression import U, send, post, text, launch, wait_for, read_values, count, ROOT, compile_test
 
 
 def mode_cases(exe):
@@ -17,12 +17,12 @@ def mode_cases(exe):
                    '[NewFeatureHotkey]\nKey=120\nModifiers=6\n'
                    '[XueliangHotkey]\nKey=90\nModifiers=2\n',encoding='utf-16')
     def values():
-        return [text(U.GetDlgItem(h,i)) for i in COMBOS]
+        return read_values(h)
     def markers():
         return sorted(x.name for x in root.glob('_*'))
     p,h=launch(exe)
     try:
-        results={'legacy':values(), 'count':send(U.GetDlgItem(h,1010),326,0,0)}
+        results={'legacy':values(), 'count':count(h,3)}
         assert results['legacy']==['91','245','12','34','56','78','480','84','旧档'],results['legacy']
         assert results['count']==7
         results['startupFallback']=ini.read_text('utf-16')
@@ -69,11 +69,11 @@ def buttons(exe):
         assert not (exe.parent/'actions.txt').exists()
         print('No MOD actions during initialization or seven WM_HOTKEY messages during recording')
         for i in range(6):
-            click(h,784,139+i*52)
+            click(h,860,150+i*56)
             send(h,0,0,0)
         screenshot(h,'active')
         click(h,72,190)
-        click(h,774,128)
+        click(h,860,134)
         send(h,0,0,0)
         screenshot(h,'elements')
         markers=sorted(f.name for f in exe.parent.glob('_*'))
@@ -83,7 +83,83 @@ def buttons(exe):
         baseline=json.loads((ROOT/'docs/regression-baseline.json').read_text('utf8'))['actions']
         prefix=baseline[:baseline.index('-123')+2]
         assert trace[:len(prefix)]==prefix
-        print('Lark clicks matched',len(prefix),'events, all seven controls')
+        print('Slint clicks matched',len(prefix),'events, all seven controls')
+    finally:
+        if p.poll() is None: p.kill()
+
+
+def editors(exe):
+    p,h=launch(exe)
+    def key(v):
+        vk=ord(v) if isinstance(v,str) else v
+        code=1|(U.MapVirtualKeyW(vk,0)<<16)|(int(35<=vk<=40)<<24)
+        post(h,256,vk,code)
+        post(h,257,vk,code|0xc0000000)
+        time.sleep(.055)
+    def done(title,reply=0):
+        dismiss(dialog(p,h,title),reply)
+        time.sleep(.12)
+    try:
+        time.sleep(.4)
+        click(h,70,250)
+        click(h,817,120)
+        for ch in '780': key(ch)
+        assert read_values(h)[8]=='780',read_values(h)
+        click(h,787,40)
+        done('成功')
+        click(h,70,146)
+        click(h,653,206)
+        key(40)
+        key(13)
+        assert read_values(h)[0]=='217',read_values(h)
+        click(h,726,40)
+        key(38)
+        key(13)
+        assert read_values(h)[8]=='默认' and read_values(h)[0]=='172'
+        click(h,726,40)
+        key(40)
+        key(13)
+        assert read_values(h)[8]=='780'
+        close(p,h)
+        p,h=launch(exe)
+        time.sleep(.35)
+        assert read_values(h)[8]=='780'
+        click(h,860,40)
+        done('确认删除',6)
+        done('成功')
+        assert read_values(h)[8]=='默认' and count(h,8)==1
+        print('Profile name focus/select, save, switch, restart, delete OK')
+        for i,y in enumerate([206,374,250,310,369,428,430,318]):
+            click(h,70,198 if 2<=i<=5 else 146)
+            before=count(h,i)
+            click(h,577,y)
+            for k in [35,8,8,8,*str(710+i)]: key(k)
+            assert read_values(h)[i]==str(710+i), (i,read_values(h))
+            if i==0:
+                for k in ['A',*'12345678']: key(k)
+                assert read_values(h)[i]=='7101234567',read_values(h)
+                for _ in range(7): key(8)
+                key(9)
+                key(13)
+            else:
+                click(h,712,y)
+            done('提示')
+            assert count(h,i)==before+1
+            click(h,657,y)
+            if i==0: screenshot(h,'dropdown')
+            key(38)
+            key(13)
+            assert read_values(h)[i]!=str(710+i),read_values(h)
+            click(h,657,y)
+            key(40)
+            key(13)
+            assert read_values(h)[i]==str(710+i),read_values(h)
+            click(h,774,y)
+            done('确认删除',6)
+            done('提示')
+            assert count(h,i)==before and not read_values(h)[i]
+        close(p,h)
+        print('All 8 Slint editors, number/length limits, Tab/Enter, dropdown arrows, add/delete OK')
     finally:
         if p.poll() is None: p.kill()
 
@@ -97,3 +173,4 @@ if __name__=='__main__':
     assert legacy==candidate,[key for key in legacy if legacy[key]!=candidate[key]]
     print('Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit')
     buttons(isolate(new.parent))
+    editors(isolate(new.parent))

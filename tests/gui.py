@@ -1,6 +1,6 @@
 """Window-only smoke tests. Production mode never invokes a MOD action."""
-from ctypes import (byref, create_string_buffer, create_unicode_buffer,
-                    addressof, windll)
+from ctypes import byref, create_string_buffer, windll
+import os
 from ctypes.wintypes import POINT, RECT
 from pathlib import Path
 import shutil
@@ -12,18 +12,20 @@ import time
 from PIL import Image
 from regression import ROOT, BUILD, EXE, U, COMBOS, launch, wait_for, window, text, send, post
 
-OUT = ROOT/'docs/client'
+OUT = ROOT/'docs/slint-client'
+OUT.mkdir(exist_ok=True)
 G = windll.gdi32
 FILES = [EXE,'lark.config','fonts/fonts.conf','assets/lark-logo.png','assets/glyphicons-16.png']
 
 
 def isolate(source=None):
     dest = Path(tempfile.mkdtemp(prefix='小风灵-',dir=BUILD))
-    names = FILES + ([dll.name for dll in source.glob('*.dll')] if source else [])
+    source = source or BUILD/'slint/windows/x64/release'
+    names = (FILES if (source/'lark.config').exists() else [EXE]) + [dll.name for dll in source.glob('*.dll')]
     for name in names:
         target = dest/name
         target.parent.mkdir(exist_ok=True)
-        shutil.copy((source or BUILD/'windows/x64/release')/name,target)
+        shutil.copy(source/name,target)
     return dest/EXE
 
 
@@ -53,7 +55,7 @@ def screenshot(h, name):
 
 
 def click(h,x,y):
-    scale = size(h)[0]/844
+    scale = size(h)[0]/(844 if U.GetDlgItem(h,1021) else 920)
     pt = POINT(round(x*scale),round(y*scale))
     target = h
     for _ in range(12):
@@ -78,36 +80,6 @@ def close(p,h):
     assert p.wait(6)==0
 
 
-def check_pages(exe):
-    p,h=launch(exe)
-    try:
-        time.sleep(.35)
-        print('native', U.GetDpiForWindow(h), size(h),'display', U.GetSystemMetrics(0),U.GetSystemMetrics(1))
-        for dpi in [96,120,144,192]:
-            r = RECT()
-            U.GetWindowRect(h,byref(r))
-            send(h,0x2e0,dpi | dpi<<16,addressof(r))
-            time.sleep(.25)
-            assert size(h) == ((844*dpi+48)//96,(478*dpi+48)//96), size(h)
-            print('layout',dpi,size(h))
-            for i in range(4):
-                click(h,70,141+50*i)
-                img = screenshot(h,'page%d-%d'%(i,dpi))
-                assert img.getpixel((30*dpi//96,(130+50*i)*dpi//96)) == (231,227,251)
-                assert visible(h)==[[0,1,6,7,8],[2,3,4,5,8],[8],[8]][i]
-        prefixes=['17','36','12','11','9','8','21','16','默']
-        for i,value in zip(COMBOS,prefixes):
-            send(U.GetDlgItem(h,i),12,0,addressof(create_unicode_buffer(value)))
-        for dpi in [144,96,192,120]:
-            U.GetWindowRect(h,byref(r))
-            send(h,0x2e0,dpi | dpi<<16,addressof(r))
-            assert [text(U.GetDlgItem(h,i)) for i in COMBOS]==prefixes
-        print('No preset completion on DPI changes')
-        close(p,h)
-    finally:
-        if p.poll() is None: p.kill()
-
-
 def dialog(p,h,title):
     def find():
         d=window(p.pid,h)
@@ -120,6 +92,40 @@ def dismiss(d, reply=0):
     wait_for(lambda: not U.IsWindow(d))
 
 
+def check_pages(exe):
+    for percent in (125,100,150,200):
+        env = dict(os.environ)
+        env.pop('SLINT_SCALE_FACTOR',None)
+        if percent != 125:
+            env['SLINT_SCALE_FACTOR'] = str(percent/100)
+        p,h = launch(exe,env)
+        try:
+            time.sleep(.4)
+            scale = percent / 100 if percent != 125 else U.GetDpiForWindow(h)/96
+            print('scale',scale,'OS dpi',U.GetDpiForWindow(h),'client',size(h))
+            assert size(h) == (round(920*scale),round(520*scale))
+            for i in range(4):
+                click(h,70,146+52*i)
+                img = screenshot(h,f'page{i}-{round(scale*100)}')
+                assert img.getpixel((round(32*scale),round((134+i*52)*scale))) == (231,227,251)
+            if percent == 125:
+                click(h,110,480)
+                screenshot(h,'about')
+                click(h,580+50,415+35)
+                click(h,734,464)
+                screenshot(h,'usage')
+                click(h,460,416)
+                post(h,274,0xf030,0)
+                wait_for(lambda:U.IsZoomed(h))
+                time.sleep(.25)
+                assert size(h)[0]>img.width
+                post(h,274,0xf120,0)
+                wait_for(lambda:not U.IsZoomed(h))
+            close(p,h)
+        finally:
+            if p.poll() is None: p.kill()
+
+
 def interactions(exe):
     p,h = launch(exe)
     def key(d,vk):
@@ -128,53 +134,14 @@ def interactions(exe):
     def done(t):
         dismiss(dialog(p,h,t))
         time.sleep(.08)
-    def box(i):
-        return U.GetDlgItem(h,COMBOS[i])
+    positions=[(0,206),(0,374),(1,134),(0,262),(0,430),(0,150),(0,318)]
+    def button(i,reset=False):
+        page,y=positions[i]
+        click(h,70,146+52*page)
+        click(h,(544 if page else 480) if reset else (395 if page else 340),y)
     try:
-        time.sleep(.25)
-        assert text(box(8))=='默认'
-        click(h,75,241)
-        click(h,743,114)
-        edit=U.FindWindowExW(box(8),0,'Edit',None)
-        assert send(edit,176,0,0)==2<<16
-        for ch in '体验甲':
-            send(edit,0x286,ord(ch),0)
-        assert text(box(8))=='体验甲',text(box(8))
-        send(edit,177,2,3)
-        send(edit,258,ord('乙'),0)
-        assert text(box(8))=='体验乙'
-        screenshot(h,'name')
-        click(h,718,36)
-        done('成功')
-        click(h,70,140)
-        cb=box(0)
-        numeric=U.FindWindowExW(cb,0,'Edit',None)
-        send(numeric,177,0,-1)
-        for ch in 'a12345678901':
-            send(numeric,258,ord(ch),0)
-        assert text(cb)=='1234567890',text(cb)
-        send(numeric,177,0,-1)
-        for ch in '771':
-            send(numeric,258,ord(ch),0)
-        click(h,644,190)
-        done('提示')
-        assert send(cb,326,0,0)==5
-        click(h,600,191)
-        assert send(cb,343,0,0)
-        for vk in (38,13):
-            post(numeric,256,vk,1)
-            post(numeric,257,vk,0xc0000001)
-            time.sleep(.12)
-        wait_for(lambda:not send(cb,343,0,0))
-        print('dropdown',text(cb))
-        assert text(cb)=='108000'
-        post(numeric,256,9,0)
-        time.sleep(.1)
-        post(h,256,13,0)
-        done('提示')
-        print('WM_IME_CHAR, selection, character, digit/length limit, dropdown, Tab/Enter OK')
-
-        click(h,340,190)
+        time.sleep(.35)
+        button(0)
         d=dialog(p,h,'设置快捷键')
         screenshot(d,'key')
         key(d,116)
@@ -199,22 +166,12 @@ def interactions(exe):
             U.UnregisterHotKey(None,1)
             raise AssertionError('Ctrl+Shift+F8 was not restored')
         print('External RegisterHotKey conflict rejected, original registration restored')
-        for i,cmd in enumerate([1001,1002,1007,1016,1018,1014,1024]):
-            post(h,273,cmd,0)
+        for i in range(7):
+            button(i)
             d=dialog(p,h,'设置快捷键')
             for k in [17,16,65+i,13]: key(d,k)
             done('设置成功')
         print('7 hotkeys recorded, reserved and duplicate rejected, Esc OK')
-        click(h,70,290)
-        click(h,660,408)
-        dlg=dialog(p,h,'使用说明')
-        screenshot(dlg,'usage')
-        dismiss(dlg)
-        click(h,758,408)
-        dlg=dialog(p,h,'关于小风灵')
-        screenshot(dlg,'about')
-        dismiss(dlg)
-        print('Help and About OK')
         post(h,274,0xf020,0)
         wait_for(lambda:U.IsIconic(h))
         second = subprocess.Popen([exe],cwd=exe.parent)
@@ -239,24 +196,21 @@ def interactions(exe):
         print('Minimize, duplicate launch, restore, caption hit-test, move, Alt+F4 OK')
 
         p,h=launch(exe)
-        assert text(box(8))=='体验乙'
-        assert send(box(0),326,0,0)==5
+        time.sleep(.35)
         ini=exe.parent/'XiaoFenglingcf.ini'
         sections=['AtkBase','MaxHP','SzGroup','InfHP','Gunshi','NewFeature','Xueliang']
         read=lambda section: windll.kernel32.GetPrivateProfileIntW(section+'Hotkey','Key',0,str(ini))
         assert [read(s) for s in sections]==list(range(65,72))
-        for cmd in [1032,1034,1037,1033,1036,1030,1040]:
-            post(h,273,cmd,0)
-            time.sleep(.08)
+        for i in range(7):
+            button(i,True)
         assert [read(s) for s in sections]==[119,121,123,120,122,118,57]
         close(p,h)
-        print('Named profile, favorites, hotkeys restarted and reset OK')
+        print('Seven hotkeys restarted and reset OK')
     finally:
         if p.poll() is None: p.kill()
 
 
 if __name__=='__main__':
-    OUT.mkdir(exist_ok=True)
     source=Path(sys.argv[1]).resolve() if len(sys.argv)>1 else None
     check_pages(isolate(source))
     interactions(isolate(source))

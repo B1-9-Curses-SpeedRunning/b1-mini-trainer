@@ -5,6 +5,8 @@ import statistics
 import subprocess
 import sys
 import time
+import tempfile
+import zipfile
 from pathlib import Path
 import psutil
 from gui import U,G,OUT,ROOT,wait_for,window,send,close,isolate,click,visible,size
@@ -134,8 +136,75 @@ def minimized(source, seconds):
         if p.poll() is None: p.kill()
 
 
+def compare(name):
+    archives={'lark':'b1-mini-trainer-x64', 'original':'gui-comparison/slint-poc',
+              'minimal':'slint-minimal/static', 'client':'slint-client/b1-mini-trainer-x64'}
+    archive=ROOT/'delivery'/(archives[name]+'.zip')
+    dest=Path(tempfile.mkdtemp(prefix='小风灵-',dir=ROOT/'build'))
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(dest)
+    exe=next(dest.glob('*.exe'))
+    result=dict(exe=exe.stat().st_size,package=sum(f.stat().st_size for f in dest.rglob('*') if f.is_file()),
+                zip=archive.stat().st_size,dll=len(list(dest.rglob('*.dll'))),runs=[])
+    env=dict(os.environ,PATH=os.environ['SystemRoot']+r'\System32')
+    for var in ('FONTCONFIG_PATH','FONTCONFIG_FILE','SLINT_SCALE_FACTOR'):
+        env.pop(var,None)
+    for n in range(6):
+        start=time.perf_counter()
+        p=subprocess.Popen([exe],cwd=ROOT/'build',env=env)
+        try:
+            h=wait_for(lambda:window(p.pid))
+            check_window(p,h)
+            ms=(time.perf_counter()-start)*1000
+            assert size(h)[0]>=440, 'Expected a main window. Close any other trainer instances.'
+            if name=='lark':
+                assert U.GetDlgItem(h,1021)
+            proc=psutil.Process(p.pid)
+            time.sleep(1)
+            result['runs'].append(dict(responseMs=round(ms,2),**summary(p,proc)))
+            if n==5:
+                result['dpi']=U.GetDpiForWindow(h)
+                result['size']=size(h)
+                result['localModules']=sorted(Path(x.path).name for x in proc.memory_maps() if Path(x.path).parent==dest)
+                time.sleep(14)
+                samples=[]
+                for _ in range(5):
+                    samples.append(proc.memory_info().rss)
+                    time.sleep(.5)
+                result['stable']=statistics.median(samples)
+                for state in ('idle','minimized'):
+                    if state=='minimized':
+                        U.ShowWindow(h,6)
+                        wait_for(lambda:U.IsIconic(h))
+                        time.sleep(1)
+                    before=summary(p,proc)
+                    t=time.perf_counter()
+                    for _ in range(4):
+                        time.sleep(5)
+                        check_window(p,h)
+                        assert bool(U.IsIconic(h))==(state=='minimized')
+                    after=summary(p,proc)
+                    dt=time.perf_counter()-t
+                    result[state]=dict(before=before,after=after,seconds=dt,
+                        cpuPercentOneCore=round(100*(after['cpuSec']-before['cpuSec'])/dt,4))
+                U.ShowWindow(h,9)
+                wait_for(lambda:not U.IsIconic(h))
+            close(p,h)
+        finally:
+            if p.poll() is None: p.kill()
+    for field in ['responseMs','workingSet']:
+        result[field]=statistics.median(r[field] for r in result['runs'][1:])
+    result['cleanExit']=True
+    (OUT/(name+'.json')).write_text(json.dumps(result,indent=2))
+    print(name,result['responseMs'],result['stable'],flush=True)
+
+
 if __name__=='__main__':
     if '--isolated' in sys.argv:
-        sys.stderr=sys.stdout=(ROOT/'build/performance-isolated.log').open('w',encoding='utf8')
+        sys.stderr=sys.stdout=(ROOT/'build/performance-slint.log').open('w',encoding='utf8')
+    if '--compare' in sys.argv:
+        for name in sys.argv[2:]:
+            if not name.startswith('--'): compare(name)
+        sys.exit(0)
     test = minimized if '--minimized' in sys.argv else measure
     test(Path(sys.argv[1]).resolve(), int(sys.argv[2]) if len(sys.argv)>2 else 300)
