@@ -4,6 +4,9 @@ build/
 delivery/
 __pycache__/
 
+# Local validation screenshots
+/docs/assets/*.png
+
 # MacOS Cache
 .DS_Store
 

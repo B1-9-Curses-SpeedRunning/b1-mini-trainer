@@ -1,6 +1,6 @@
 # Slint 1.19.1 精简构建实测
 
-> 历史原型。下文的 `tests/gui-comparison/` 和复现命令对应提交 `cade1a0`。当前工程已删除该目录，正式客户端使用[项目内 Slint 包](../thirdparty/slint/xmake.lua)，构建和测试见 [README](../README.md)。
+> 历史原型。下文的 `tests/gui-comparison/` 和复现命令对应提交 `83e285e`。当前工程已删除该目录，正式客户端使用[项目内 Slint 包](../thirdparty/slint/xmake.lua)，构建和测试见 [README](../README.md)。
 
 2026-12-28，寝室台式机，Windows x64 Release。**推荐 Winit + Software 静态版**。当时的本地静态包为 `delivery/slint-minimal/static.zip`，解压后运行 `slint-poc.exe`。单 EXE 9.450 MiB，较原便携包减少 68.10%，达到了 10 MiB 目标。保留无障碍支持，未继续尝试更激进的参数或修改上游源码。
 
@@ -33,12 +33,16 @@
 |---|---|---|
 | 启动、关闭返回 0、中文显示、120 DPI（125%） | 通过，客户区 600 × 325 | 均通过，同尺寸 |
 | 开关、输入 758 后退格到 75、添加、下拉选 200、再选 75 删除、读取状态 | 通过 | 均通过，定向窗口消息 |
-| 文本框全选复制中文、移动到末尾粘贴、回读 | [通过](slint-minimal/static-copy.png) | 未单独复测 |
-| 前台中文输入法输入 zhongwen、空格选第一项、回读 | [候选窗](slint-minimal/static-candidate.png)和[上屏结果](slint-minimal/static-ime.png)通过 | 未单独复测 |
+| 文本框全选复制中文、移动到末尾粘贴、回读 | 通过 | 未单独复测 |
+| 前台中文输入法输入 zhongwen、空格选第一项、回读 | 通过 | 未单独复测 |
+
+| 复制粘贴后回读 | 拼音候选窗 | 空格选词后上屏 |
+| --- | --- | --- |
+| ![中文复制粘贴](assets/slint-minimal-static-copy.png) | ![zhongwen 候选窗](assets/slint-minimal-static-candidate.png) | ![中文上屏](assets/slint-minimal-static-ime.png) |
 
 原版、A 动态和 A 静态的启动客户区截图逐字节相同。未做连续组词、读屏器、跨机器或长期稳定性验收。仅测试内存示例，不涉及游戏或正式客户端。
 
-## 在历史提交 cade1a0 复现
+## 在历史提交 83e285e 复现
 
 本机使用 VS 2019 v142 14.29.30133、Windows SDK 10.0.22621.0、Rust 1.101.0 MSVC x64、CMake 4.5.2、xmake 3.1.3、Python 3.11.15。沿用原 PoC 的 [1.19.1 Windows MSVC AMD64 SDK](https://github.com/slint-ui/slint/releases/tag/v1.19.1)，编译器路径为 `build/gui-comparison/slint/bin/slint-compiler.exe`。从该提交的独立工作区根目录运行。`--minimal` 还需要原始 PoC 的 `delivery/gui-comparison/slint-poc/`，见[原型对比记录](gui-framework-comparison.md)。
 

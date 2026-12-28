@@ -12,7 +12,13 @@
 - 数值可直接编辑或下拉选择。同行的“添加”和“删除”管理常用值。四灾共用一个开关。
 - 在顶部输入名称并保存，或从列表切换配置。命名配置保存七项参数，血量、快捷键和常用值单独记忆。
 
-[Win32 精简与验收](docs/slint-native-release.md) · [上一版 Slint 交付记录](docs/slint-client-release.md) · [原版回归基线](docs/regression-baseline.md) · [LarkSDK 历史记录](docs/client-release.md)
+## 构建与验证记录
+
+| 场景 | 报告 |
+| --- | --- |
+| 当前版本 | [Win32 精简与回归验收](docs/slint-native-release.md) · [原版回归基线](docs/regression-baseline.md) |
+| Slint 选型与迁移 | [与 SOUI4 对比](docs/gui-framework-comparison.md) · [精简构建](docs/slint-minimal-build.md) · [首次客户端交付](docs/slint-client-release.md) |
+| LarkSDK 历史版本 | [界面可行性](docs/larksdk-gui-feasibility.md) · [客户端交付](docs/client-release.md) |
 
 ## xmake 构建
 

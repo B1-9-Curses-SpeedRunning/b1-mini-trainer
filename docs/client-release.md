@@ -1,8 +1,8 @@
 # 小风灵 v0.4.0 Windows x64 本地体验记录（LarkSDK 历史版）
 
-> 本文记录提交 `cad5b94` 的 LarkSDK 版本。下文的源码、脚本和包路径均按当时的目录列出。当前工程只构建 [Slint 客户端](slint-client-release.md)，使用方法见 [README](../README.md)。
+> 本文记录提交 `3dfded3` 的 LarkSDK 版本。下文的源码、脚本和包路径均按当时的目录列出。当前工程只构建 [Slint 客户端](slint-client-release.md)，使用方法见 [README](../README.md)。
 
-当时已在 Windows 交互桌面启动客户端，未验证真实游戏和 MOD 联动。
+**验证目标**是确认换用 LarkSDK 界面后，旧配置和操作结果能否保持一致。隔离测试中，19 项快照及其中 136 条文件与按键事件均与原版一致。正式包通过了四页布局和七组快捷键的交互检查。真实拼音选词、游戏收键和 MOD 联动仍待验证。
 
 ## 启动与数据位置
 
@@ -10,21 +10,51 @@
 
 **只看界面和配置时，请避开执行按钮、功能开关和全局热键。** 按键会发给当前前台窗口。程序没有游戏连接检测。用于实际 MOD 前请备份原文件和 `XiaoFenglingcf.ini`，按原说明部署到 CSharpLoader 根目录。开发和验证过程均未部署到游戏目录。
 
-- 用 `git show cad5b94:README.md` 查看当时的构建与复测命令。该提交中包含 `scripts/prepare-sdk.ps1`、`scripts/msvc192` 和 `scripts/package.ps1`。
-- [可行性报告](larksdk-gui-feasibility.md) · [PoC 源码与脚本归档](larksdk-gui/archive/) · [原版基线](regression-baseline.md)
+- 用 `git show 3dfded3:README.md` 查看当时的构建与复测命令。该提交中包含 `scripts/prepare-sdk.ps1`、`scripts/msvc192` 和 `scripts/package.ps1`。
+- [可行性报告](larksdk-gui-feasibility.md) · [PoC 源码与脚本归档](evidence/larksdk-gui/archive/) · [原版基线](regression-baseline.md)
 
 ## 界面与截图
 
-下表为正式包隔离副本的客户区截图。主显示器为 2560 × 1440，系统缩放 125%。在同一屏幕向主窗口发送 `WM_DPICHANGED`，按实际窗口大小抓取每一页。此项覆盖控件布局和输入内容保持，没有轮换系统全局缩放，也没有跨显示器拖动。
+在 2560 × 1440 主屏上运行正式包的隔离副本。系统为 120 DPI（125%），通过 `WM_DPICHANGED` 检查 96、120、144 和 192 DPI 下的布局、输入内容和选区。未切换系统缩放或跨屏拖动。
 
-| 页面 | 100% · 844 × 478 | 125% · 1055 × 598 | 150% · 1266 × 717 | 200% · 1688 × 956 |
-| --- | --- | --- | --- | --- |
-| 角色与战斗 | [96 DPI](client/page0-96.png) | [120 DPI](client/page0-120.png) | [144 DPI](client/page0-144.png) | [192 DPI](client/page0-192.png) |
-| 四灾属性 | [96 DPI](client/page1-96.png) | [120 DPI](client/page1-120.png) | [144 DPI](client/page1-144.png) | [192 DPI](client/page1-192.png) |
-| 配置管理 | [96 DPI](client/page2-96.png) | [120 DPI](client/page2-120.png) | [144 DPI](client/page2-144.png) | [192 DPI](client/page2-192.png) |
-| 使用说明 | [96 DPI](client/page3-96.png) | [120 DPI](client/page3-120.png) | [144 DPI](client/page3-144.png) | [192 DPI](client/page3-192.png) |
+**系统缩放 125% · 1055 × 598**
 
-[中文配置名](client/name.png) · [快捷键录入](client/key.png) · [完整说明](client/usage.png) · [关于](client/about.png) · [测试版开启状态](client/active.png) · [测试版四灾](client/elements.png)
+| 角色与战斗 | 四灾属性 |
+| --- | --- |
+| ![角色与战斗](assets/client-page0-120.png) | ![四灾属性](assets/client-page1-120.png) |
+
+| 配置管理 | 使用说明 |
+| --- | --- |
+| ![配置管理](assets/client-page2-120.png) | ![使用说明](assets/client-page3-120.png) |
+
+<details>
+<summary>查看 100%、150%、200% 三档布局</summary>
+
+| 页面 | 100% · 844 × 478 | 150% · 1266 × 717 | 200% · 1688 × 956 |
+| --- | --- | --- | --- |
+| 角色与战斗 | ![角色与战斗 100%](assets/client-page0-96.png) | ![角色与战斗 150%](assets/client-page0-144.png) | ![角色与战斗 200%](assets/client-page0-192.png) |
+| 四灾属性 | ![四灾属性 100%](assets/client-page1-96.png) | ![四灾属性 150%](assets/client-page1-144.png) | ![四灾属性 200%](assets/client-page1-192.png) |
+| 配置管理 | ![配置管理 100%](assets/client-page2-96.png) | ![配置管理 150%](assets/client-page2-144.png) | ![配置管理 200%](assets/client-page2-192.png) |
+| 使用说明 | ![使用说明 100%](assets/client-page3-96.png) | ![使用说明 150%](assets/client-page3-144.png) | ![使用说明 200%](assets/client-page3-192.png) |
+
+</details>
+
+<details>
+<summary>查看配置、快捷键、开关和帮助窗口</summary>
+
+| 中文配置名 | 快捷键录入 |
+| --- | --- |
+| ![中文配置名](assets/client-name.png) | ![快捷键录入](assets/win32-key.png) |
+
+| 测试版开启状态 | 四灾共用开关 |
+| --- | --- |
+| ![测试版开启状态](assets/client-active.png) | ![四灾共用开关](assets/client-elements.png) |
+
+| 完整说明 | 关于 |
+| --- | --- |
+| ![完整说明](assets/client-usage.png) | ![关于](assets/client-about.png) |
+
+</details>
 
 ## 实现范围
 
@@ -37,9 +67,9 @@
 
 | 检查对象 | 执行与结果 |
 | --- | --- |
-| 原版与本版对照 `tests/regression.py` | 从 `9f0c484` 和 LarkSDK 版源码分别编译隔离版。19 项快照含 136 条改名与按键事件，新旧结果一致。覆盖七个按钮和七个热键消息、越界与非法输入、两步设置血量、四灾部分失败、八项常用值增删、配置保护、覆盖及删除确认、重启和关闭还原。[原始快照](regression-baseline.json) · [比对日志](client/regression.txt) |
-| 旧配置与异常 `tests/compatibility.py` | UTF-16 旧档、空字段、快捷键注册失败回退、缺棍势或血上限文件、异常终止后重启、重复前缀逐项与旧版比对。确认初始化与录入期间七个热键消息均未触发业务。另点击七个实际 Lark 操作控件，核对标记与前 40 条事件。[记录](client/compatibility.json) |
-| 正式包交互 `tests/gui.py` | 四页切换、选中项、输入框可见性和尺寸检查通过。下拉选择、Tab、回车、字数限制、中文选区替换、配置持久化、七项录入与恢复、保留键和重复键冲突、其他进程占键后拒绝冲突并恢复原键、Esc、说明、关于、重复启动、还原、标题栏命中、移动及 Alt+F4 消息通过。[日志](client/gui-log.txt) |
+| 原版与本版对照 `tests/regression.py` | 从 `9f0c484` 和 LarkSDK 版源码分别编译隔离版。19 项快照含 136 条改名与按键事件，新旧结果一致。覆盖七个按钮和七个热键消息、越界与非法输入、两步设置血量、四灾部分失败、八项常用值增删、配置保护、覆盖及删除确认、重启和关闭还原。[原始快照](regression-baseline.json) · [比对日志](evidence/client/regression.txt) |
+| 旧配置与异常 `tests/compatibility.py` | UTF-16 旧档、空字段、快捷键注册失败回退、缺棍势或血上限文件、异常终止后重启、重复前缀逐项与旧版比对。确认初始化与录入期间七个热键消息均未触发业务。另点击七个实际 Lark 操作控件，核对标记与前 40 条事件。[记录](evidence/client/compatibility.json) |
+| 正式包交互 `tests/gui.py` | 四页切换、选中项、输入框可见性和尺寸检查通过。下拉选择、Tab、回车、字数限制、中文选区替换、配置持久化、七项录入与恢复、保留键和重复键冲突、其他进程占键后拒绝冲突并恢复原键、Esc、说明、关于、重复启动、还原、标题栏命中、移动及 Alt+F4 消息通过。[日志](evidence/client/gui-log.txt) |
 | 桌面复核 | 查看实机截图，核对文字、控件间距、焦点和开关。单独用 WM_COPY 和 WM_PASTE 在隔离客户端验证中文复制粘贴。中文提交消息 WM_IME_CHAR、存档和重启通过。尝试用合成字母输入调出拼音候选时只收到拉丁字符，候选窗和真实选词仍未验证。 |
 
 对照测试通过测试头 `tests/trace.h` 拦截发键，真实执行隔离目录内的文件改名和 INI 读写。正式包保留实际发键，自动化只操作页面、编辑和窗口。快捷键执行测试使用 WM_HOTKEY，录入测试投递到录入对话框。物理键盘钩子、全局热键与真实游戏接收、鼠标跨屏拖动、外部链接目标和全新系统环境尚未验证。
@@ -55,7 +85,7 @@
 
 ## 运行包与性能
 
-[逐文件体积和 SHA-256](client/package.json) · [EXE 导入清单](client/imports.txt) · 采样脚本 `tests/performance.py` · [正式包数据](client/performance.json)
+[逐文件体积和 SHA-256](evidence/client/package.json) · [EXE 导入清单](evidence/client/imports.txt) · 采样脚本 `tests/performance.py` · [正式包数据](evidence/client/performance.json)
 
 供比较的精简口径包括 EXE 和四个资源文件。交付目录另外附带 MSVCP140.dll、VCRUNTIME140.dll、VCRUNTIME140_1.dll，共 704,120 字节。其余直接依赖由 Windows 提供，包括 KERNEL32、USER32、GDI32、SHELL32、COMCTL32 和 UCRT。程序使用系统中文字体。ZIP 与目录内 8 个文件逐一校验一致。
 
@@ -79,9 +109,9 @@
 
 CPU 按进程用户态和内核态时间之和除以实际观测时间换算为单核百分比。每 30 秒检查进程、窗口和消息响应。没有为正式程序添加采样定时器。
 
-- 日常桌面完成 100 次页面切换，继续采样 300 秒，窗口响应正常并正常关闭。工作集从 35.62 MiB 到 54.31 MiB，私有内存从 16.65 MiB 到 19.15 MiB。90–120 秒间出现 Windows Shell、Launcher 等新增模块。测试 INI 在采样期间有写入，整段 CPU 平均 1.0104%，不能据此判断纯空闲开销。后 150 秒 CPU 累计时间没有可测增长。更早一轮 [中断记录](client/performance-interrupted.json) 仅采至 210 秒，不计作通过。
+- 日常桌面完成 100 次页面切换，继续采样 300 秒，窗口响应正常并正常关闭。工作集从 35.62 MiB 到 54.31 MiB，私有内存从 16.65 MiB 到 19.15 MiB。90–120 秒间出现 Windows Shell、Launcher 等新增模块。测试 INI 在采样期间有写入，整段 CPU 平均 1.0104%，不能据此判断纯空闲开销。后 150 秒 CPU 累计时间没有可测增长。更早一轮 [中断记录](evidence/client/performance-interrupted.json) 仅采至 210 秒，不计作通过。
 - 日常桌面两轮最小化采样中止。复测确定其中一次在 30 秒时窗口已恢复且仍响应，恢复来源未确定。随后连续三次短测，分别维持 3 秒、6 秒、6 秒，均由测试脚本还原。另用独立桌面脚本 `tests/desktop.py` 隔离前台交互，未切换用户桌面。
-- [独立桌面复测](client/performance-isolated.json) 同样切换 100 次页面，静置 300 秒。11 个采样点均响应且测试 INI 未变化，单核 CPU 平均 **0.0365%**。工作集 48.96 → 49.01 MiB，私有内存 19.76 → 19.56 MiB，句柄 373 → 355，GDI 对象保持 51 个，正常关闭。这个环境在启动一秒后的工作集中位数就已达 47.20 MiB，因此将两种桌面的结果分列。现有数据未能确定日常桌面的内存跳升和窗口恢复由什么触发。
-- [独立桌面最小化](client/minimized.json) 观测 120 秒，五次检查均处于最小化状态、能响应消息并最终正常退出。单核 CPU 平均 0.0521%，结束时工作集 47.68 MiB，私有内存 19.39 MiB。两项独立桌面测试仅覆盖数分钟，无法证明数小时或整晚运行稳定。
+- [独立桌面复测](evidence/client/performance-isolated.json) 同样切换 100 次页面，静置 300 秒。11 个采样点均响应且测试 INI 未变化，单核 CPU 平均 **0.0365%**。工作集 48.96 → 49.01 MiB，私有内存 19.76 → 19.56 MiB，句柄 373 → 355，GDI 对象保持 51 个，正常关闭。这个环境在启动一秒后的工作集中位数就已达 47.20 MiB，因此将两种桌面的结果分列。现有数据未能确定日常桌面的内存跳升和窗口恢复由什么触发。
+- [独立桌面最小化](evidence/client/minimized.json) 观测 120 秒，五次检查均处于最小化状态、能响应消息并最终正常退出。单核 CPU 平均 0.0521%，结束时工作集 47.68 MiB，私有内存 19.39 MiB。两项独立桌面测试仅覆盖数分钟，无法证明数小时或整晚运行稳定。
 
 对外发布前需单独核查 LarkSDK、第三方库、运行库和资源的授权。本轮只交付本机体验包，未发布或推送。

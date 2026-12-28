@@ -1,6 +1,6 @@
 # Slint 与 SOUI4 单窗口验证
 
-> 历史对比。当前工程使用 [Slint 正式客户端](slint-client-release.md)，已移除 `tests/gui-comparison/`。两套原型的源码及复现命令对应提交 `b3c7917`。
+> 历史对比。当前工程使用 [Slint 正式客户端](slint-client-release.md)，已移除 `tests/gui-comparison/`。两套原型的源码及复现命令对应提交 `b5ca3d1`。
 
 2026-12-28，寝室台式机，Windows x64 Release。**以能自行免费发布为前提，推荐 Slint。** 如果 SOUI 作者明确允许本项目免费公开源码、分发二进制并完成登记，优先考虑 SOUI4。它的可编辑下拉框更贴合需求，本次也做到了单文件交付。
 
@@ -41,12 +41,13 @@
 
 两边均在 **120 DPI（125%）** 真机显示。定向窗口消息验证了开关切换、输入 758 后退格到 75、添加、展开、选中 200、删除 75、中文全选复制粘贴及点击“读取状态”回显。Slint 的组合框有独立焦点，未完整验证键盘导航。切换中文布局后，后台拼音按键仅产生字母，桌面有其他输入时未抢占前台。**候选窗位置、选词上屏、连续组词仍需人工体验**，不能用中文粘贴代替。
 
-| Slint 客户区 | SOUI4 客户区 |
-| --- | --- |
-| ![Slint 125%](gui-comparison/slint-poc.png) | ![SOUI4 125%](gui-comparison/soui4-poc.png) |
-| [添加后的下拉列表](gui-comparison/slint-poc-menu.png) · [复制粘贴和回读](gui-comparison/slint-poc-copy.png) | [添加后的独立弹窗](gui-comparison/soui4-poc-popup.png) · [复制粘贴和回读](gui-comparison/soui4-poc-copy.png) |
+| 验证项 | Slint | SOUI4 |
+| --- | --- | --- |
+| 125% 客户区 | ![Slint 125% 客户区](assets/gui-comparison-slint-poc.png) | ![SOUI4 125% 客户区](assets/gui-comparison-soui4-poc.png) |
+| 添加后展开列表 | ![Slint 添加后展开列表](assets/gui-comparison-slint-poc-menu.png) | ![SOUI4 添加后展开列表](assets/gui-comparison-soui4-poc-popup.png) |
+| 中文复制粘贴和回读 | ![Slint 中文复制粘贴和回读](assets/gui-comparison-slint-poc-copy.png) | ![SOUI4 中文复制粘贴和回读](assets/gui-comparison-soui4-poc-copy.png) |
 
-## 在历史提交 b3c7917 复现
+## 在历史提交 b5ca3d1 复现
 
 `xrepo search slint` 和 `xrepo search soui` 均无匹配，本机 xmake-repo 为 `040a5565f`，[上游 packages/s](https://github.com/xmake-io/xmake-repo/tree/master/packages/s) 也未找到。使用 xmake 3.1.3、VS 2019 v142（14.29.30133）、Windows SDK 10.0.22621.0、CMake 4.5.2。两个应用均为 C++20、/MT、/O2，SOUI4 本体沿用原工程标准。
 

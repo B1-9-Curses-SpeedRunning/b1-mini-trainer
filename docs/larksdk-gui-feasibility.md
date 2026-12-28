@@ -34,15 +34,26 @@
 
 下图是临时程序的 **948 × 806 客户区**，按窗口句柄抓取，未使用参考图作为底图。字号与间距采用 96 DPI 固定尺寸。示例数据和“待连接”仅用于观察排版。画面中的“执行”只改变演示文字，“保存”只把输入的名称回填到顶部。没有配置落盘、真实连接检测或游戏操作。
 
-[角色与战斗原图](larksdk-gui/page0.png) · [四灾属性原图](larksdk-gui/page1.png) · [配置管理原图](larksdk-gui/page2.png) · [使用说明原图](larksdk-gui/page3.png)
-
-![实机验证，角色与战斗页面](larksdk-gui/page0.png)
+![实机验证，角色与战斗页面](assets/larksdk-gui-page0.png)
 
 | 四灾属性 | 配置管理 | 使用说明 |
 |---|---|---|
-| ![四灾属性](larksdk-gui/page1.png) | ![配置管理](larksdk-gui/page2.png) | ![使用说明](larksdk-gui/page3.png) |
+| ![四灾属性](assets/larksdk-gui-page1.png) | ![配置管理](assets/larksdk-gui-page2.png) | ![使用说明](assets/larksdk-gui-page3.png) |
 
-**交互检验。** 在全 C++20 兼容宏版本的静态包和动态包中，向样例进程自己的控件定向投递鼠标消息，依次切换四页，两份程序对应四页的 PNG 哈希逐页一致。选择[原生 SDK 弹层](larksdk-gui/popup.png)第二项后文本变为 `129`，输入 `7` 后显示 [1297 并开启开关](larksdk-gui/after.png)。点击[四灾共用开关](larksdk-gui/group.png)后，四个文本框均报告只读，四个下拉按钮均报告禁用。向名称框发送 Unicode `WM_CHAR` 后[“默认配置甲”回显](larksdk-gui/name.png)。两次均通过自绘关闭按钮退出。详见[事件实录](larksdk-gui/events.txt)。
+**交互检验。** 在全 C++20 兼容宏版本的静态包和动态包中，向样例进程自己的控件定向投递鼠标消息，依次切换四页，两份程序对应四页的 PNG 哈希逐页一致。选择 SDK 弹层第二项后文本变为 `129`，输入 `7` 后显示 `1297`。点击四灾共用开关后，四个文本框均只读，四个下拉按钮均禁用。向名称框发送 Unicode `WM_CHAR` 后回显“默认配置甲”。两次均通过自绘关闭按钮退出。详见[事件实录](evidence/larksdk-gui/events.txt)。
+
+<details>
+<summary>查看下拉选择、编辑、联动和中文回显</summary>
+
+| 原生 SDK 弹层 | 输入 1297 并开启开关 |
+| --- | --- |
+| ![原生 SDK 弹层](assets/larksdk-gui-popup.png) | ![输入 1297 并开启开关](assets/larksdk-gui-after.png) |
+
+| 四灾共用开关 | 中文配置名回显 |
+| --- | --- |
+| ![四灾共用开关](assets/larksdk-gui-group.png) | ![中文配置名回显](assets/larksdk-gui-name.png) |
+
+</details>
 
 样例的“设置”“共用”“关于”和连接状态仅作排版展示，未实现真实热键录入、删除、帮助入口或连接逻辑。界面切换和输入验证见临时 `poc/probe.cpp:117–196`，四个样式组件见 `55–103`。本次验证了已提交的中文字符与系统字体显示。拼音输入法候选窗、组字、剪贴板、文本选区、Tab 顺序、读屏和键盘操作仍未验收。组合框中的示例数字不替代应用内置选项。
 
@@ -68,14 +79,21 @@
 
 1. **可编辑下拉框是最大差距。** 原资源用 `CBS_DROPDOWN`，用户可直接输入，也可保存和删除常用值。样例用文本框加独立下拉箭头，处理 `selectSignal` 的 `LActionItem*` 载荷。`ldropdown.cpp:28–31` 先发信号再改内部选中指针。生产路径要保留编辑中的文字和选中身份。先验证应用自己持有的 `LDropdownPopup::clear/insertItem` 或 `LListView::removeItem/clearItems`，避免访问私有字段。字体输入、复制粘贴或选择行为不达标时，可局部保留 [Win32 可编辑组合框](https://learn.microsoft.com/en-us/windows/win32/Controls/about-combo-boxes)。
 2. **可以自绘，调色板有局限。** `LPalette::global()` 在 `lpalette.h` 有声明，本次共享库链接实报 `LNK2019`。使用 `setColor` 和父容器配色即可。默认 `LBasicDrawEngine::fillCircle` 使用扫描线算法（`GUI/graphics/lbasicdrawengine.cpp:130–161`）。样例用矩形与圆组合，细小边缘可见阶梯。顶部选择器和输入外壳可统一，展开的弹层仍是 SDK 默认样式。未启用 Cairo。
-3. **局部重绘需要验证。** 同宽标题切换出现过[文字重叠](larksdk-gui/heading-before.png)。`LLabel` 默认不填背景（`llabel.h:131–137,179`）。改用固定宽度、左对齐、`setDrawBackground()` 后连续切页正确，见[复测截图](larksdk-gui/page2.png)。SDK 无须改动。
+3. **局部重绘需要验证。** 同宽标题切换出现过文字重叠。`LLabel` 默认不填背景（`llabel.h:131–137,179`）。改用固定宽度、左对齐、`setDrawBackground()` 后连续切页正确，见[四页实测中的配置管理页](#1-四页实际运行效果)。SDK 无须改动。
 4. **高 DPI 不能由截图推断。** 在此版本 Win32 后端未找到 `WM_DPICHANGED` 处理链。字号、行高、图标和交互区域均有像素尺寸。`LInteractArea` 还会创建 Win32 子窗口（`GUI/window/linteractarea.h:23–30`，`lwin32windowcontext.cpp:427–456`）。需在应用层按 DPI 统一换算字体、尺寸、弹层和命中区域，按 [Microsoft 的 WM_DPICHANGED 说明](https://learn.microsoft.com/en-us/windows/win32/hidpi/wm-dpichanged)验证建议窗口矩形。当前只有 96 DPI 证据。
+
+<details>
+<summary>查看修正前的标题重叠</summary>
+
+![修正前的标题重叠](assets/larksdk-gui-heading-before.png)
+
+</details>
 
 ## 3. 集成方式与最小依赖
 
 ### 3.1 保持 xmake 独立构建
 
-原版 `xmake.lua` 第 5–15 行使用 `win.sdk.application`、C++20、UTF-8、异常、Unicode、`/sdl` 和 `MDd / MD`。SDK 顶层 `CMakeLists.txt:7–20,69–79,98–112` 声明 C++11、动态 CRT 和静态/共享选项，`conanfile.py:50–74` 为 MSVC 选择 C++14。本次生成的工程实际为 `stdcpp14 / MultiThreadedDLL / MaxSpeed`。详细编译参数、失败信息见[构建记录](larksdk-gui/build.txt)。
+原版 `xmake.lua` 第 5–15 行使用 `win.sdk.application`、C++20、UTF-8、异常、Unicode、`/sdl` 和 `MDd / MD`。SDK 顶层 `CMakeLists.txt:7–20,69–79,98–112` 声明 C++11、动态 CRT 和静态/共享选项，`conanfile.py:50–74` 为 MSVC 选择 C++14。本次生成的工程实际为 `stdcpp14 / MultiThreadedDLL / MaxSpeed`。详细编译参数、失败信息见[构建记录](evidence/larksdk-gui/build.txt)。
 
 **推荐的最小改动**是 SDK 单独发布预编译开发包，应用通过 xmake 消费。界面代码编译为 `object` 目标，主目标保持 C++20。跨目标只传简单值或由调用方持有的文本缓冲，避免公开 SDK 头文件、容器或跨模块转移分配器所有权。验证程序只跨越一个 `int runUi()` 函数，尚未覆盖真实业务类型。下面是经验证的静态接入要点，路径相对于隔离样例，保留原工程其余选项。
 
@@ -120,7 +138,7 @@ target("split-static")
 | 开发包 | 安装树的 `include/`、三个模块头目录、`lib/`。`conanfile.py:78–100` 另把依赖复制到构建树，静态接入必须带齐相应传递库，单发安装树的三个 .lib 不完整 |
 | 两版公共运行文件 | `lark.config` 写入无 BOM 的 `SdkPath=`，`fonts/fonts.conf` 来自 `fonts.conf.win32.in`，`assets/glyphicons-16.png` 与 `assets/lark-logo.png`。本次共 10,996 字节。这是已跑通的精简集合，其他尺寸图标按使用情况添加 |
 | 只在动态版分发 | `larkgui.dll` 1,714,176 B、`larkcore.dll` 139,776 B、`larkutil.dll` 178,176 B，共 2,032,128 B。两个版本均未观察到独立 Fontconfig、FreeType 或 PNG DLL 导入 |
-| 系统运行库 | 两版均依赖 `MSVCP140.dll`、`VCRUNTIME140.dll`、`VCRUNTIME140_1.dll` 和 UCRT。目标机需具备相容运行库。原版程序也导入这些运行库。见 [dumpbin 输出](larksdk-gui/imports.txt) |
+| 系统运行库 | 两版均依赖 `MSVCP140.dll`、`VCRUNTIME140.dll`、`VCRUNTIME140_1.dll` 和 UCRT。目标机需具备相容运行库。原版程序也导入这些运行库。见 [dumpbin 输出](evidence/larksdk-gui/imports.txt) |
 
 `Core/lapplication.cpp:165–198` 会查找配置文件，`GUI/lwindowapplication.cpp:119–135` 在 SDK 路径为空时从 EXE 旁找 `assets`。`GUI/graphics/lglyphiconinterface.cpp:57–69` 按图标尺寸取文件，`GUI/window/ldrawablewindow.cpp:46–51` 在存在时加载默认图标。CMake 示例把构建目录绝对路径写进 `lark.config`（`snippet/CMakeLists.txt:27–40`），不应照搬到便携包。
 
@@ -134,16 +152,16 @@ target("split-static")
 
 | SDK 示例，路径均为 `snippet/<名称>/main.cpp` | 动态版 EXE | 静态版 EXE | 动态版单次响应 | 可见结果 |
 |---|---:|---:|---:|---|
-| DropDownTest | 18,944 B | 1,517,056 B | 32.7 ms | [默认选择框与箭头](larksdk-gui/DropDownTest.png) |
-| TextFieldTest | 11,776 B | 1,513,472 B | 35.6 ms | [中英文初始文本](larksdk-gui/TextFieldTest.png) |
-| CheckBoxTest | 24,064 B | 1,517,056 B | 38.1 ms | [选中、三态、禁用和按钮](larksdk-gui/CheckBoxTest.png) |
+| DropDownTest | 18,944 B | 1,517,056 B | 32.7 ms | ![默认选择框与箭头](assets/larksdk-gui-DropDownTest.png) |
+| TextFieldTest | 11,776 B | 1,513,472 B | 35.6 ms | ![中英文初始文本](assets/larksdk-gui-TextFieldTest.png) |
+| CheckBoxTest | 24,064 B | 1,517,056 B | 38.1 ms | ![选中、三态、禁用和按钮](assets/larksdk-gui-CheckBoxTest.png) |
 
-示例各跑一次，见[原始结果](larksdk-gui/snippets.csv)。`snippet/StackedViewTest/main.cpp:8–9,38–42` 引用了当前源树缺失的 `ltextarea.h`、`ldatetimeedit.h`，未把该旧例作为可用证明。切页改用当前 `LStackedView` 实测。`snippet/AsyncLogCloudStorageClient/clientcard.cpp:9–18` 与 `uploadcard.cpp:21–27` 已有 Flex、按钮配色和卡片绘制用法。
+示例各跑一次，见[原始结果](evidence/larksdk-gui/snippets.csv)。`snippet/StackedViewTest/main.cpp:8–9,38–42` 引用了当前源树缺失的 `ltextarea.h`、`ldatetimeedit.h`，未把该旧例作为可用证明。切页改用当前 `LStackedView` 实测。`snippet/AsyncLogCloudStorageClient/clientcard.cpp:9–18` 与 `uploadcard.cpp:21–27` 已有 Flex、按钮配色和卡片绘制用法。
 
 从 `test/lark-gui/` 取七个原测试文件，单独链接本地 GoogleTest，筛出无需手工关闭窗口的 25 项。`timedwindow.h:5–9` 中 `TimedWindow` 当前是普通窗口别名，未运行整套交互测试。
 
-- **逐项独立进程执行通过 24/25。** 覆盖按钮 7、复选框 3、下拉计数 1、布局 6、层叠页 5、文本框 2。字体 1 项失败。`lfont_test.cpp:15` 期望 `setSize(-1)` 抛异常，`GUI/graphics/lfont.h:60` 直接赋值。调用方应保证正字号。详见[逐项记录](larksdk-gui/tests.csv)及[失败原文](larksdk-gui/build.txt)。
-- **在一个进程内顺序运行只通过 7/25。** 除字体外，17 项因重复注册顶层窗口类返回 1410。`GUI/cross-platform/win32/lwin32displayinterface.cpp:23–59` 构造时注册三种窗口类，本版源码未找到对应的 `UnregisterClass`。应用保持一个 `LWindowApplication`，切页不重启应用对象。详见[同进程 XML](larksdk-gui/single-process.xml)。
+- **逐项独立进程执行通过 24/25。** 覆盖按钮 7、复选框 3、下拉计数 1、布局 6、层叠页 5、文本框 2。字体 1 项失败。`lfont_test.cpp:15` 期望 `setSize(-1)` 抛异常，`GUI/graphics/lfont.h:60` 直接赋值。调用方应保证正字号。详见[逐项记录](evidence/larksdk-gui/tests.csv)及[失败原文](evidence/larksdk-gui/build.txt)。
+- **在一个进程内顺序运行只通过 7/25。** 除字体外，17 项因重复注册顶层窗口类返回 1410。`GUI/cross-platform/win32/lwin32displayinterface.cpp:23–59` 构造时注册三种窗口类，本版源码未找到对应的 `UnregisterClass`。应用保持一个 `LWindowApplication`，切页不重启应用对象。详见[同进程 XML](evidence/larksdk-gui/single-process.xml)。
 - `ldropdown_test.cpp:27–40` 验证增加项和计数，后面的当前项等测试被注释。`ltextswitch_test.cpp` 的测试也处于注释状态，不能据文件名推定已有开关或完整编辑式下拉框。
 
 ### 4.2 四页 PoC 的体积、启动和内存
@@ -157,7 +175,7 @@ target("split-static")
 
 **口径。** 每种编译方式按动态、静态顺序交替各运行 6 次，丢弃第 0 次，表中为余下 5 次中位数和画面时间最小至最大值。用外部 Stopwatch 从 `Process.Start` 前计时，轮询主窗口并用 `WM_NULL` 检查响应，再通过客户区读取保存按钮及末行分隔线两处预期颜色，约每 2 ms 轮询。1 秒后读取 `WorkingSet64` 和 `PrivateMemorySize64`，最后关闭。包含进程启动、调度、轮询及取色开销，无法代表冷启动或显示器真正首帧。工作集与私有字节是不同口径，不相加。
 
-[逐次数据](larksdk-gui/timings.csv)含全部 24 次启动和中文路径的两次补测。[文件清单与哈希](larksdk-gui/files.csv)中 `mixed` 为分开编译，`measure` 为全 C++20，`original` 为原项目。包体不含调试文件、编译期库、系统运行库与原应用业务及图标。控制台被隐藏时观察到 `SetConsoleOutputCP(CP_UTF8)` 警告（`Core/cross-platform/win32/lwin32interface.cpp:33–35`），未阻碍本轮显示和退出。
+[逐次数据](evidence/larksdk-gui/timings.csv)含全部 24 次启动和中文路径的两次补测。[文件清单与哈希](evidence/larksdk-gui/files.csv)中 `mixed` 为分开编译，`measure` 为全 C++20，`original` 为原项目。包体不含调试文件、编译期库、系统运行库与原应用业务及图标。控制台被隐藏时观察到 `SetConsoleOutputCP(CP_UTF8)` 警告（`Core/cross-platform/win32/lwin32interface.cpp:33–35`），未阻碍本轮显示和退出。
 
 静态推荐包比同组合动态包少 514,560 B 和三个 DLL。启动区间重叠、样本少，不能认定某种链接方式性能更好。`GUI/window/ltopwindow.cpp:116–119` 按屏幕尺寸创建绘制表面，`GUI/cross-platform/win32/lwin32windowcontext.cpp:303–304` 用 `SetDIBits / BitBlt` 输出。内存与重绘成本还受屏幕和窗口数量影响，未测 4K、长时间运行或连续重绘。
 
@@ -172,7 +190,7 @@ cmake --build static/build --config Release --target DropDownTest TextFieldTest 
 cmake --install static/build --config Release
 ```
 
-`-nr` 只使用现有 Conan 缓存。在临时样例目录使用 `xmake f -p windows -a x64 -m release --vs=2019`、`xmake -rv`。样例、测量脚本和构建树仅留在本机临时目录 `C:\Users\DavidingPlus\AppData\Local\Temp\b1-gui-my5znrur`，可能被系统清理。`poc/` 为四页交互样例，`mix/` 为分开编译的静态版本，`checks/` 为分开编译的动态版本及专项测试，`capture.ps1` 为测量工具。报告目录只收录结果和证据。
+`-nr` 只使用现有 Conan 缓存。在临时样例目录使用 `xmake f -p windows -a x64 -m release --vs=2019`、`xmake -rv`。[样例和测量脚本](evidence/larksdk-gui/archive/)已归档。`poc/` 为四页交互样例，`mix/` 为分开编译的静态版本，`checks/` 为分开编译的动态版本及专项测试，`capture.ps1` 为测量工具。归档不含临时构建树、SDK 和二进制产物。
 
 ## 5. 保留现有业务的迁移风险
 
