@@ -1,4 +1,4 @@
-"""Run performance.py on a separate Win32 desktop without switching the user's display."""
+"""Run tests on a separate Win32 desktop without switching the user's display."""
 import ctypes as c
 from ctypes import wintypes as w
 import os
@@ -29,6 +29,8 @@ if __name__ == '__main__':
     child = ProcessInfo()
     try:
         args = [sys.executable, Path(__file__).with_name('performance.py'), *sys.argv[1:], '--isolated']
+        if sys.argv[1:2] == ['--run']:
+            args = [sys.executable, '-X', 'utf8', '-u', *sys.argv[2:]]
         command = c.create_unicode_buffer(subprocess.list2cmdline(args))
         if not kernel.CreateProcessW(sys.executable, command, None, None, False, 0, None, None,
                                      c.byref(info), c.byref(child)):

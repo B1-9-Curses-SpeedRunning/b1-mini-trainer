@@ -7,7 +7,7 @@ import sys
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-delivery = Path(sys.argv[1]) if len(sys.argv)>1 else root/'delivery/slint-client'
+delivery = Path(sys.argv[1]) if len(sys.argv)>1 else root/'delivery/slint-native'
 package = delivery/'b1-mini-trainer-x64'
 archive = package.with_suffix('.zip')
 binary = root/'build/slint/windows/x64/release/b1-mini-trainer.exe'
