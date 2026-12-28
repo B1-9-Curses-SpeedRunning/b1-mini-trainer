@@ -1,6 +1,8 @@
 # Xmake cache
 .xmake/
 build/
+delivery/
+__pycache__/
 
 # MacOS Cache
 .DS_Store
