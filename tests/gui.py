@@ -10,22 +10,17 @@ import sys
 import tempfile
 import time
 from PIL import Image
-from regression import ROOT, BUILD, EXE, U, COMBOS, launch, wait_for, window, text, send, post
+from regression import ROOT, BUILD, EXE, U, launch, wait_for, window, text, send, post
 
 OUT = ROOT/'docs/slint-client'
 OUT.mkdir(exist_ok=True)
 G = windll.gdi32
-FILES = [EXE,'lark.config','fonts/fonts.conf','assets/lark-logo.png','assets/glyphicons-16.png']
 
 
 def isolate(source=None):
     dest = Path(tempfile.mkdtemp(prefix='小风灵-',dir=BUILD))
     source = source or BUILD/'slint/windows/x64/release'
-    names = (FILES if (source/'lark.config').exists() else [EXE]) + [dll.name for dll in source.glob('*.dll')]
-    for name in names:
-        target = dest/name
-        target.parent.mkdir(exist_ok=True)
-        shutil.copy(source/name,target)
+    shutil.copy(source/EXE,dest)
     return dest/EXE
 
 
@@ -55,7 +50,7 @@ def screenshot(h, name):
 
 
 def click(h,x,y):
-    scale = size(h)[0]/(844 if U.GetDlgItem(h,1021) else 920)
+    scale = size(h)[0]/920
     pt = POINT(round(x*scale),round(y*scale))
     target = h
     for _ in range(12):
@@ -69,10 +64,6 @@ def click(h,x,y):
     for msg in (512,513,514):
         assert post(target,msg,int(msg==513),pos)
     time.sleep(.14)
-
-
-def visible(h):
-    return [i for i,c in enumerate(COMBOS) if U.IsWindowVisible(U.GetDlgItem(h,c))]
 
 
 def close(p,h):

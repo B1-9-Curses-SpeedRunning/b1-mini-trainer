@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 import psutil
-from gui import U,G,OUT,ROOT,wait_for,window,send,close,isolate,click,visible,size
+from gui import U,G,OUT,ROOT,wait_for,window,send,close,isolate,click,size
 
 
 def summary(p, process):
@@ -31,21 +31,19 @@ def modules(process):
     return {Path(m.path).name for m in process.memory_maps() if m.path.lower().endswith('.dll')}
 
 
-def ready(h):
+def ready(h,page=0):
     dc=U.GetDC(h)
-    scale=size(h)[0]/844
-    # Upper save button and separator below the last row.
-    first=G.GetPixel(dc,round(694*scale),round(38*scale))
-    last=G.GetPixel(dc,round(300*scale),round(76*scale)+round(349*scale))
+    scale=size(h)[0]/920
+    save=G.GetPixel(dc,round(760*scale),round(38*scale))
+    selected=G.GetPixel(dc,round(32*scale),round((134+52*page)*scale))
     U.ReleaseDC(h,dc)
-    return first==0xcb5468 and last==0xefe5e5
+    return save==0xcb5468 and selected==0xfbe3e7
 
 
 def measure(source, seconds):
     output=OUT/('performance-isolated.json' if '--isolated' in sys.argv else 'performance.json')
     env=dict(os.environ,PATH=os.environ['SystemRoot']+r'\System32')
-    for k in ('FONTCONFIG_FILE','FONTCONFIG_PATH'):
-        env.pop(k,None)
+    env.pop('SLINT_SCALE_FACTOR',None)
     samples=[]
     result={'runs':samples}
     exe=isolate(source)
@@ -74,9 +72,8 @@ def measure(source, seconds):
                 result['stressBefore']=summary(p,process)
                 for i in range(100):
                     page=(i+1)%4
-                    click(h,70,141+50*page)
-                    assert visible(h)==[[0,1,6,7,8],[2,3,4,5,8],[8],[8]][page]
-                wait_for(lambda:ready(h))
+                    click(h,70,146+52*page)
+                    wait_for(lambda:ready(h,page))
                 idle=result['idle']=[]
                 ini=exe.parent/'XiaoFenglingcf.ini'
                 timestamp=ini.stat().st_mtime_ns
@@ -137,7 +134,7 @@ def minimized(source, seconds):
 
 
 def compare(name):
-    archives={'lark':'b1-mini-trainer-x64', 'original':'gui-comparison/slint-poc',
+    archives={'original':'gui-comparison/slint-poc',
               'minimal':'slint-minimal/static', 'client':'slint-client/b1-mini-trainer-x64'}
     archive=ROOT/'delivery'/(archives[name]+'.zip')
     dest=Path(tempfile.mkdtemp(prefix='小风灵-',dir=ROOT/'build'))
@@ -147,8 +144,7 @@ def compare(name):
     result=dict(exe=exe.stat().st_size,package=sum(f.stat().st_size for f in dest.rglob('*') if f.is_file()),
                 zip=archive.stat().st_size,dll=len(list(dest.rglob('*.dll'))),runs=[])
     env=dict(os.environ,PATH=os.environ['SystemRoot']+r'\System32')
-    for var in ('FONTCONFIG_PATH','FONTCONFIG_FILE','SLINT_SCALE_FACTOR'):
-        env.pop(var,None)
+    env.pop('SLINT_SCALE_FACTOR',None)
     for n in range(6):
         start=time.perf_counter()
         p=subprocess.Popen([exe],cwd=ROOT/'build',env=env)
@@ -157,8 +153,6 @@ def compare(name):
             check_window(p,h)
             ms=(time.perf_counter()-start)*1000
             assert size(h)[0]>=440, 'Expected a main window. Close any other trainer instances.'
-            if name=='lark':
-                assert U.GetDlgItem(h,1021)
             proc=psutil.Process(p.pid)
             time.sleep(1)
             result['runs'].append(dict(responseMs=round(ms,2),**summary(p,proc)))
