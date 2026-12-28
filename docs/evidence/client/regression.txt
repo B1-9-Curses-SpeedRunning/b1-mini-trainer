@@ -1,7 +1,0 @@
-Windows x64 Release / instrumented test copies
-Legacy 9f0c484aceec7762967b6fd0552766c267be0447 vs working tree
-SHA256 (old.json = new.json = docs/regression-baseline.json) 22e4f1ef655e9eed60d1d4ad0e2cf2132500c5d29aa90ff30b024a4a7797220b
-MATCH 19 snapshots 136 move/key events
-Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit
-No MOD actions during initialization or seven WM_HOTKEY messages during recording
-Lark clicks matched 40 events, all seven controls

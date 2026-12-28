@@ -1,22 +1,31 @@
-# Xmake cache
+# Build, test and release outputs
 .xmake/
-build/
-delivery/
+/build/
+/delivery/
+*.exe
+*.zip
+*.pdb
+*.ilk
+*.obj
+*.log
 __pycache__/
+*.py[cod]
+.venv/
 
-# Local validation screenshots
-/docs/assets/*.png
+# Settings and MOD markers beside the executable
+b1-mini-trainer.ini
+XiaoFenglingcf.ini
+_atkBase_*
+_maxHP_*
+_szHan_*
+_szHuo_*
+_szDu_*
+_szLei_*
+_infHP_*
+_gunshi_*
 
-# MacOS Cache
+# Local tools
 .DS_Store
-
+.vs/
 .vscode/
-
-# Keep only the original Win32 source and resources
-/reference/*
-!/reference/*.cpp
-!/reference/*.h
-!/reference/*.rc
-!/reference/*.ico
-
-debug.log
+*.user
