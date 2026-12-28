@@ -1,0 +1,481 @@
+{
+  "first": [
+    "172",
+    "360",
+    "129",
+    "129",
+    "129",
+    "129",
+    "100",
+    "169",
+    "默认"
+  ],
+  "created": [
+    "_atkBase_-1",
+    "_gunshi_0",
+    "_infHP_0",
+    "_maxHP_-1",
+    "_szDu_-1",
+    "_szHan_-1",
+    "_szHuo_-1",
+    "_szLei_-1"
+  ],
+  "buttons": [
+    "_atkBase_172",
+    "_gunshi_100",
+    "_infHP_1",
+    "_maxHP_360",
+    "_szDu_129",
+    "_szHan_129",
+    "_szHuo_129",
+    "_szLei_129"
+  ],
+  "hotkeys": [
+    "_atkBase_-1",
+    "_gunshi_100",
+    "_infHP_0",
+    "_maxHP_360",
+    "_szDu_-1",
+    "_szHan_-1",
+    "_szHuo_-1",
+    "_szLei_-1"
+  ],
+  "-7": "0",
+  "108001": "108000",
+  "bad": "0",
+  "selection": {
+    "currenttext": "210"
+  },
+  "declined": {
+    "试验甲": "231,232,233,79,235,236,210"
+  },
+  "default": [
+    "172",
+    "360",
+    "129",
+    "129",
+    "129",
+    "129",
+    "100",
+    "238",
+    "默认"
+  ],
+  "named": [
+    "567",
+    "232",
+    "233",
+    "79",
+    "235",
+    "236",
+    "210",
+    "238",
+    "试验甲"
+  ],
+  "partial": [
+    "_atkBase_-1",
+    "_gunshi_100",
+    "_infHP_0",
+    "_maxHP_360",
+    "_szDu_235",
+    "_szHan_233",
+    "_szLei_236"
+  ],
+  "exit": [
+    "_atkBase_-1",
+    "_gunshi_100",
+    "_infHP_0",
+    "_maxHP_-1",
+    "_szDu_-1",
+    "_szHan_-1",
+    "_szLei_-1"
+  ],
+  "ini": {
+    "AtkBaseState": {
+      "switchon": "0",
+      "lastnumber": "567"
+    },
+    "InfHPState": {
+      "switchon": "0"
+    },
+    "MaxHPState": {
+      "switchon": "0",
+      "lastnumber": "232"
+    },
+    "SzGroupState": {
+      "switchon": "0",
+      "lastnumberhan": "233",
+      "lastnumberhuo": "79",
+      "lastnumberdu": "235",
+      "lastnumberlei": "236"
+    },
+    "AtkBaseCustom": {
+      "values": "231"
+    },
+    "MaxHPCustom": {
+      "values": "232"
+    },
+    "SzHanCustom": {
+      "values": "233"
+    },
+    "SzHuoCustom": {
+      "values": "234,79"
+    },
+    "SzDuCustom": {
+      "values": "235"
+    },
+    "SzLeiCustom": {
+      "values": "236"
+    },
+    "GunshiCustom": {
+      "values": "237"
+    },
+    "XueliangCustom": {
+      "values": "238"
+    },
+    "GunshiCombo": {
+      "currenttext": "210"
+    },
+    "SavedValues": {
+      "试验甲": "567,232,233,79,235,236,210"
+    },
+    "XueliangCombo": {
+      "currenttext": "238"
+    },
+    "AtkBaseCombo": {
+      "currenttext": "567"
+    },
+    "MaxHPCombo": {
+      "currenttext": "232"
+    },
+    "SzHanCombo": {
+      "currenttext": "233"
+    },
+    "SzHuoCombo": {
+      "currenttext": "79"
+    },
+    "SzDuCombo": {
+      "currenttext": "235"
+    },
+    "SzLeiCombo": {
+      "currenttext": "236"
+    },
+    "AtkBaseHotkey": {
+      "key": "119",
+      "modifiers": "6"
+    },
+    "XueliangHotkey": {
+      "key": "57",
+      "modifiers": "6"
+    },
+    "MaxHPHotkey": {
+      "key": "121",
+      "modifiers": "6"
+    },
+    "SzGroupHotkey": {
+      "key": "123",
+      "modifiers": "6"
+    },
+    "InfHPHotkey": {
+      "key": "120",
+      "modifiers": "6"
+    },
+    "GunshiHotkey": {
+      "key": "122",
+      "modifiers": "6"
+    },
+    "NewFeatureHotkey": {
+      "key": "118",
+      "modifiers": "6"
+    },
+    "State": {
+      "firstrun": "0",
+      "atkbaseswitch": "0",
+      "maxhpswitch": "0",
+      "szgroupswitch": "0",
+      "infhpswitch": "0",
+      "combocurrenttext": "试验甲"
+    },
+    "GunshiState": {
+      "lastnumber": "210"
+    }
+  },
+  "restart": [
+    "567",
+    "232",
+    "233",
+    "79",
+    "235",
+    "236",
+    "210",
+    "238",
+    "试验甲"
+  ],
+  "counts": [
+    5,
+    5,
+    5,
+    6,
+    5,
+    5,
+    6,
+    5,
+    2
+  ],
+  "deleted": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "默认"
+  ],
+  "deletedIni": {
+    "AtkBaseState": {
+      "switchon": "0",
+      "lastnumber": "567"
+    },
+    "InfHPState": {
+      "switchon": "0"
+    },
+    "MaxHPState": {
+      "switchon": "0",
+      "lastnumber": "232"
+    },
+    "SzGroupState": {
+      "switchon": "0",
+      "lastnumberhan": "233",
+      "lastnumberhuo": "79",
+      "lastnumberdu": "235",
+      "lastnumberlei": "236"
+    },
+    "AtkBaseCustom": {
+      "values": ""
+    },
+    "MaxHPCustom": {
+      "values": ""
+    },
+    "SzHanCustom": {
+      "values": ""
+    },
+    "SzHuoCustom": {
+      "values": "79"
+    },
+    "SzDuCustom": {
+      "values": ""
+    },
+    "SzLeiCustom": {
+      "values": ""
+    },
+    "GunshiCustom": {
+      "values": ""
+    },
+    "XueliangCustom": {
+      "values": ""
+    },
+    "GunshiCombo": {
+      "currenttext": ""
+    },
+    "SavedValues": {},
+    "XueliangCombo": {
+      "currenttext": ""
+    },
+    "AtkBaseCombo": {
+      "currenttext": ""
+    },
+    "MaxHPCombo": {
+      "currenttext": ""
+    },
+    "SzHanCombo": {
+      "currenttext": ""
+    },
+    "SzHuoCombo": {
+      "currenttext": ""
+    },
+    "SzDuCombo": {
+      "currenttext": ""
+    },
+    "SzLeiCombo": {
+      "currenttext": ""
+    },
+    "AtkBaseHotkey": {
+      "key": "119",
+      "modifiers": "6"
+    },
+    "XueliangHotkey": {
+      "key": "57",
+      "modifiers": "6"
+    },
+    "MaxHPHotkey": {
+      "key": "121",
+      "modifiers": "6"
+    },
+    "SzGroupHotkey": {
+      "key": "123",
+      "modifiers": "6"
+    },
+    "InfHPHotkey": {
+      "key": "120",
+      "modifiers": "6"
+    },
+    "GunshiHotkey": {
+      "key": "122",
+      "modifiers": "6"
+    },
+    "NewFeatureHotkey": {
+      "key": "118",
+      "modifiers": "6"
+    },
+    "State": {
+      "firstrun": "0",
+      "atkbaseswitch": "0",
+      "maxhpswitch": "0",
+      "szgroupswitch": "0",
+      "infhpswitch": "0",
+      "combocurrenttext": "默认"
+    },
+    "GunshiState": {
+      "lastnumber": "210"
+    }
+  },
+  "actions": [
+    "+116",
+    "-116",
+    "_atkBase_172",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_infHP_1",
+    "+17",
+    "+113",
+    "-113",
+    "-17",
+    "_maxHP_169",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_maxHP_360",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_maxHP_360",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_gunshi_100",
+    "+17",
+    "+122",
+    "-122",
+    "-17",
+    "_szHan_129",
+    "_szHuo_129",
+    "_szDu_129",
+    "_szLei_129",
+    "+17",
+    "+123",
+    "-123",
+    "-17",
+    "+116",
+    "-116",
+    "_atkBase_-1",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_infHP_0",
+    "+17",
+    "+113",
+    "-113",
+    "-17",
+    "_maxHP_169",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_maxHP_360",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_maxHP_-1",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_gunshi_100",
+    "+17",
+    "+122",
+    "-122",
+    "-17",
+    "_maxHP_169",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_maxHP_360",
+    "+17",
+    "+121",
+    "-121",
+    "-17",
+    "_szHan_-1",
+    "_szHuo_-1",
+    "_szDu_-1",
+    "_szLei_-1",
+    "+17",
+    "+123",
+    "-123",
+    "-17",
+    "_atkBase_0",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_atkBase_-1",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_atkBase_108000",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_atkBase_-1",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_atkBase_0",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_atkBase_-1",
+    "+17",
+    "+112",
+    "-112",
+    "-17",
+    "_szHan_233",
+    "_szDu_235",
+    "_szLei_236",
+    "_atkBase_-1",
+    "_maxHP_-1",
+    "_szHan_-1",
+    "_szDu_-1",
+    "_szLei_-1",
+    "_infHP_0",
+    "_atkBase_-1",
+    "_maxHP_-1",
+    "_szHan_-1",
+    "_szHuo_-1",
+    "_szDu_-1",
+    "_szLei_-1",
+    "_infHP_0"
+  ]
+}

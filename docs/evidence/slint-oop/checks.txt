@@ -1,0 +1,127 @@
+oop-before/extra.log
+D:\Workspace\b1-mini-trainer\build\oop-before\build\tmpry916uhn\build\windows\x64\release\b1-mini-trainer.exe
+D:\Workspace\b1-mini-trainer\build\oop-before\build\tmpx5m1kw_z\build\windows\x64\release\b1-mini-trainer.exe
+MATCH 19 snapshots 136 move/key events
+Matched old caption, restored, foreground HWND matches: False
+Matched old caption, restored, foreground HWND matches: False
+reference 22 operations 124 events, timing OK
+candidate 22 operations 124 events, timing OK
+Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK
+Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit
+Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK
+No MOD actions during initialization or seven WM_HOTKEY messages during recording
+Slint clicks matched 40 events, all seven controls
+Profile name focus/select, save, switch, restart, delete OK
+All 8 Slint editors, number/length limits, Tab/Enter, dropdown arrows, add/delete OK
+
+oop-test.log
+running tests ...
+[  0%]: running.test b1-mini-trainer/client
+[  0%]: running.test b1-mini-trainer/incremental
+checking for Microsoft C/C++ Compiler (x64) ... ok
+checking for Microsoft Visual Studio (x64) version ... 2019
+checking for Microsoft C/C++ Compiler (x64) ... ok
+checking for Microsoft Visual Studio (x64) version ... 2019
+[ 19%]: <b1-mini-trainer> compiling.release xiaofengling.rc
+[ 38%]: <b1-mini-trainer> compiling.release main.cpp
+[ 56%]: <b1-mini-trainer> linking.release b1-mini-trainer.exe
+[100%]: build ok, spent 1.375s
+D:\Workspace\b1-mini-trainer\build\tmplbq07b5d\build\windows\x64\release\b1-mini-trainer.exe
+checking for Microsoft C/C++ Compiler (x64) ... ok
+checking for Microsoft Visual Studio (x64) version ... 2019
+[ 15%]: <b1-mini-trainer> compiling.release src\xiaofengling.rc
+[ 15%]: <b1-mini-trainer> compiling.release src\backend.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\config.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\view.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\main.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\hotkeys.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\help.cpp
+[ 23%]: <b1-mini-trainer> compiling.release src\controller.cpp
+first slint-compiler 1 view.cpp True
+noop slint-compiler 0 view.cpp False
+[ 79%]: <b1-mini-trainer> linking.release b1-mini-trainer.exe
+[100%]: build ok, spent 8.156s
+D:\Workspace\b1-mini-trainer\build\tmpy1r9nxwn\build\windows\x64\release\b1-mini-trainer.exe
+imported control slint-compiler 1 view.cpp True
+MATCH 19 snapshots 136 move/key events
+Matched old caption, restored, foreground HWND matches: False
+Matched old caption, restored, foreground HWND matches: False
+reference 22 operations 124 events, timing OK
+candidate 22 operations 124 events, timing OK
+embedded SVG slint-compiler 1 view.cpp True
+main slint slint-compiler 1 view.cpp True
+controller only slint-compiler 0 view.cpp False
+noop again slint-compiler 0 view.cpp False
+Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK
+Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit
+Chinese path, case, empty tokens, prefix parsing, existing target and locked rename OK
+No MOD actions during initialization or seven WM_HOTKEY messages during recording
+Slint clicks matched 40 events, all seven controls
+Profile name focus/select, save, switch, restart, delete OK
+All 8 Slint editors, number/length limits, Tab/Enter, dropdown arrows, add/delete OK
+scale 1.25 OS dpi 120 client (1150, 650)
+scale 1.0 OS dpi 120 client (920, 520)
+scale 1.5 OS dpi 120 client (1380, 780)
+scale 2.0 OS dpi 120 client (1840, 1040)
+External RegisterHotKey conflict rejected, original registration restored
+Alt, numpad, top row, Tab, arrow, OEM key and close during capture OK
+7 hotkeys recorded, reserved and duplicate rejected, Esc OK
+Minimize, duplicate launch, restore, caption hit-test, move, Alt+F4 OK
+Seven hotkeys restarted and reset OK
+Activation recovered unavailable key, all seven released on exit OK
+Read-only INI: error and no write OK
+
+report of tests:
+[ 50%]: b1-mini-trainer/incremental  passed 34.906s
+[100%]: b1-mini-trainer/client ..... passed 70.156s
+
+100% tests passed, 0 test(s) failed out of 2, spent 70.156s
+
+oop-hotkey.log
+reference
+Matched old caption, restored, foreground HWND matches: True
+Ctrl+Shift+F15 via OS, held modifiers 180 ms, F1 output intercepted, first gap ms 248.8
+native
+Matched old caption, restored, foreground HWND matches: True
+Ctrl+Shift+F15 via OS, held modifiers 180 ms, F1 output intercepted, first gap ms 257.5
+oop
+Matched old caption, restored, foreground HWND matches: True
+Ctrl+Shift+F15 via OS, held modifiers 180 ms, F1 output intercepted, first gap ms 242.5
+
+oop-ime.log
+IME result 中文输入
+IME candidates, two commits, select/copy/paste, replace selection, saved INI OK
+7 clipboard formats restored byte for byte
+
+
+Production executables in fresh profiles
+native
+scale 1.25 OS dpi 120 client (1150, 650)
+scale 1.0 OS dpi 120 client (920, 520)
+scale 1.5 OS dpi 120 client (1380, 780)
+scale 2.0 OS dpi 120 client (1840, 1040)
+External RegisterHotKey conflict rejected, original registration restored
+Alt, numpad, top row, Tab, arrow, OEM key and close during capture OK
+7 hotkeys recorded, reserved and duplicate rejected, Esc OK
+Minimize, duplicate launch, restore, caption hit-test, move, Alt+F4 OK
+Seven hotkeys restarted and reset OK
+Activation recovered unavailable key, all seven released on exit OK
+Read-only INI: error and no write OK
+oop
+scale 1.25 OS dpi 120 client (1150, 650)
+scale 1.0 OS dpi 120 client (920, 520)
+scale 1.5 OS dpi 120 client (1380, 780)
+scale 2.0 OS dpi 120 client (1840, 1040)
+External RegisterHotKey conflict rejected, original registration restored
+Alt, numpad, top row, Tab, arrow, OEM key and close during capture OK
+7 hotkeys recorded, reserved and duplicate rejected, Esc OK
+Minimize, duplicate launch, restore, caption hit-test, move, Alt+F4 OK
+Seven hotkeys restarted and reset OK
+Activation recovered unavailable key, all seven released on exit OK
+Read-only INI: error and no write OK
+
+Without Slint: first-run recreation, non-first-run refusal and independent controller state OK
+
+16/16 page PNG files identical to native snapshot archive
+All three recorder snapshots equal docs/regression-baseline.json
+All three extended case dictionaries identical, timestamps evaluated separately

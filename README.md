@@ -16,7 +16,8 @@
 
 | 场景 | 报告 |
 | --- | --- |
-| 当前版本 | [Win32 精简与回归验收](docs/slint-native-release.md) · [原版回归基线](docs/regression-baseline.md) |
+| 当前版本 | [面向对象重构与验收](docs/slint-oop-release.md) · [重构前行为清单](docs/slint-oop-baseline.md) · [原版回归基线](docs/regression-baseline.md) |
+| 上一版 | [Win32 精简与回归验收](docs/slint-native-release.md) |
 | Slint 选型与迁移 | [与 SOUI4 对比](docs/gui-framework-comparison.md) · [精简构建](docs/slint-minimal-build.md) · [首次客户端交付](docs/slint-client-release.md) |
 | LarkSDK 历史版本 | [界面可行性](docs/larksdk-gui-feasibility.md) · [客户端交付](docs/client-release.md) |
 
@@ -33,7 +34,9 @@ xmake -y
 
 [项目内 package](thirdparty/slint/xmake.lua) 声明 CMake、Rust、Slint 源码、Corrosion 和官方同版编译器，校验归档 SHA-256，借助官方 CMake 和锁定的 Cargo 依赖生成静态库。首次构建需能访问 GitHub 和 Cargo 源，之后复用 xmake 与 Cargo 缓存。`build/gui-comparison/` 仍可用作[三个构建归档的本地缓存](docs/slint-client-release.md#构建与迁移)。[生成规则](rules/slint.lua) 跟踪入口、导入和资源。修改业务代码无需重建 Slint。
 
-[界面入口](src/trainer-ui.slint) 导入[组合控件](src/controls.slint)。[视图](src/view.cpp) 连接 Slint 和[控制器](src/controller.cpp)。Windows 资源定义在 [src/xiaofengling.rc](src/xiaofengling.rc)。
+[界面入口](src/trainer-ui.slint) 导入[组合控件](src/controls.slint)。Windows 资源定义在 [src/xiaofengling.rc](src/xiaofengling.rc)。
+
+[启动入口](src/main.cpp) 取得单实例锁，确定 EXE 目录并构造 [ModBackend](src/backend.cpp) 与 [ConfigStore](src/config.cpp)。[SlintView](src/view.cpp) 持有 [TrainerController](src/controller.cpp) 和 [HotkeyManager](src/hotkeys.cpp)。按钮和全局快捷键进入同一个控制器，保留触发来源。界面从公开查询接口读取数值、开关和快捷键。控制器管理业务规则，文件和按键时序在 ModBackend，INI 读写在 ConfigStore。
 
 ## 自动化测试
 
@@ -52,11 +55,11 @@ xmake test
 
 回归与兼容性测试在临时副本中拦截业务按键，实际读写隔离目录中的文件。GUI 测试复制当前构建目标的 EXE，检查页面、缩放、快捷键设置和窗口操作。截图和兼容性结果写入 `build/tests/`，回归快照写入 `build/old.json` 和 `build/new.json`。
 
-主回归和兼容性测试共用两份测试程序，分别从 [reference/](reference/) 和 [src/](src/) 构建，每版只编译一次。运行时使用独立数据目录。回归结果还会与[存档基线](docs/regression-baseline.json)核对。
+主回归和兼容性测试共用两份测试程序，分别从 [reference/](reference/) 和 [src/](src/) 构建，每版只编译一次。运行时使用独立数据目录。回归结果还会与[存档基线](docs/regression-baseline.json)核对。[补充分支](tests/branches.py) 比较数值、标记、INI、失败后的下一步和有序事件，单独记录计时。仅临时构建强制包含 [trace.h](tests/trace.h)，Slint 记录版通过 B1_RECORDER 开启测试消息，不改写客户端 C++ 源码。
 
 ## 打包与专项复测
 
-[打包脚本](scripts/package-slint.py) 读取上面的 Release 构建，复制 EXE、体验说明和许可文件，逐文件校验 ZIP。默认输出到 `delivery/slint-native/`，已有同名包时可另选目录，例如 `python scripts/package-slint.py delivery/slint-review`。
+[打包脚本](scripts/package-slint.py) 读取上面的 Release 构建，复制 EXE、体验说明和许可文件，逐文件校验 ZIP。默认输出到 `delivery/slint-oop/`，已有同名包时可另选目录，例如 `python scripts/package-slint.py delivery/slint-review`。
 
 ```powershell
 python scripts/package-slint.py
@@ -66,15 +69,15 @@ python scripts/package-slint.py
 
 ```powershell
 $env:B1_TEST_OUTPUT = "build/tests"
-python tests/gui.py delivery/slint-native/b1-mini-trainer-x64
-python tests/ime.py delivery/slint-native/b1-mini-trainer-x64
-python tests/desktop.py --compare native
+python tests/gui.py delivery/slint-oop/b1-mini-trainer-x64
+python tests/ime.py delivery/slint-oop/b1-mini-trainer-x64
+python tests/desktop.py --compare native oop
 ```
 
 输入法和性能测试不随 `xmake test` 运行。
 
 - [输入法测试](tests/ime.py) 会发送真实按键并使用剪贴板，需要 125% 缩放、中文拼音、英文键盘布局和纯文本剪贴板，运行时请勿操作键鼠。
-- [性能测试](tests/desktop.py) 另需 psutil，在独立 Win32 桌面读取 `delivery/slint-native/b1-mini-trainer-x64.zip`。如有上一版 `delivery/slint-client/b1-mini-trainer-x64.zip`，用 `--compare client native` 串行复测。如需对比两份 Slint 原型，可用 `--compare original minimal native`，另需本地的 `delivery/gui-comparison/slint-poc.zip` 和 `delivery/slint-minimal/static.zip`。
+- [性能测试](tests/desktop.py) 另需 psutil，在独立 Win32 桌面读取 `delivery/slint-oop/b1-mini-trainer-x64.zip`。与保留的 `delivery/slint-native/b1-mini-trainer-x64.zip` 串行对比使用上面的命令，单测新版用 `--compare oop`。如需对比两份 Slint 原型，可用 `--compare original minimal oop`，另需本地的 `delivery/gui-comparison/slint-poc.zip` 和 `delivery/slint-minimal/static.zip`。
 
 ## 署名与分发
 
