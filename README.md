@@ -8,11 +8,11 @@
 
 **只体验界面时请避开“执行”、功能开关和全局热键。** 程序会向当前前台窗口发送真实按键，不检查游戏是否在前台。接入 MOD 前请备份原文件，按说明放到 CSharpLoader 根目录。程序在 EXE 旁读写八个标记文件和 `XiaoFenglingcf.ini`。
 
-- 点击键名录入快捷键，回车确认，Esc 取消。“默认”恢复该项快捷键。
+- 点击键名录入快捷键，回车确认，Esc 取消。“默认”恢复该项快捷键。配置覆盖和删除默认选中取消，Tab 或左右键切换选项。
 - 数值可直接编辑或下拉选择。同行的“添加”和“删除”管理常用值。四灾共用一个开关。
 - 在顶部输入名称并保存，或从列表切换配置。命名配置保存七项参数，血量、快捷键和常用值单独记忆。
 
-[Slint 交付报告与截图](docs/slint-client-release.md) · [原版回归基线](docs/regression-baseline.md) · [LarkSDK 历史记录](docs/client-release.md)
+[Win32 精简与验收](docs/slint-native-release.md) · [上一版 Slint 交付记录](docs/slint-client-release.md) · [原版回归基线](docs/regression-baseline.md) · [LarkSDK 历史记录](docs/client-release.md)
 
 ## xmake 构建
 
@@ -31,7 +31,7 @@ xmake -y
 
 ## 自动化测试
 
-先关闭所有版本的小风灵，在有交互桌面的 Windows 上运行。测试脚本在临时目录中使用 VS 2019 构建 Release 版本。完整测试还需要 Python（实测 3.11）、Pillow、Git、tar、简体中文系统区域设置，以及本地 Git 历史中的原版提交 `9f0c484`。
+先关闭所有版本的小风灵，在有交互桌面的 Windows 上运行。测试脚本在临时目录中使用 VS 2019 构建 Release 版本。完整测试还需要 Python（实测 3.11）、Pillow 和简体中文系统区域设置。
 
 ```powershell
 xmake test
@@ -46,27 +46,29 @@ xmake test
 
 回归与兼容性测试在临时副本中拦截业务按键，实际读写隔离目录中的文件。GUI 测试复制当前构建目标的 EXE，检查页面、缩放、快捷键设置和窗口操作。截图和兼容性结果写入 `build/tests/`，回归快照写入 `build/old.json` 和 `build/new.json`。
 
+主回归和兼容性测试共用两份测试程序，分别从 [reference/](reference/) 和 [src/](src/) 构建，每版只编译一次。运行时使用独立数据目录。回归结果还会与[存档基线](docs/regression-baseline.json)核对。
+
 ## 打包与专项复测
 
-[打包脚本](scripts/package-slint.py) 读取上面的 Release 构建，复制 EXE、体验说明和许可文件，逐文件校验 ZIP。默认输出到 `delivery/slint-client/`，已有同名包时可另选目录，例如 `python scripts/package-slint.py delivery/slint-review`。
+[打包脚本](scripts/package-slint.py) 读取上面的 Release 构建，复制 EXE、体验说明和许可文件，逐文件校验 ZIP。默认输出到 `delivery/slint-native/`，已有同名包时可另选目录，例如 `python scripts/package-slint.py delivery/slint-review`。
 
 ```powershell
 python scripts/package-slint.py
 ```
 
-以下命令针对默认交付包，按需逐条运行。直接运行脚本时，截图和测量结果默认写入 `docs/slint-client/`。示例将输出改到 `build/tests/`，避免覆盖交付记录。
+以下命令针对默认交付包，按需逐条运行。截图和测量结果默认写入 `build/tests/`，可用 `B1_TEST_OUTPUT` 改写。
 
 ```powershell
 $env:B1_TEST_OUTPUT = "build/tests"
-python tests/gui.py delivery/slint-client/b1-mini-trainer-x64
-python tests/ime.py delivery/slint-client/b1-mini-trainer-x64
-python tests/desktop.py --compare client
+python tests/gui.py delivery/slint-native/b1-mini-trainer-x64
+python tests/ime.py delivery/slint-native/b1-mini-trainer-x64
+python tests/desktop.py --compare native
 ```
 
 输入法和性能测试不随 `xmake test` 运行。
 
 - [输入法测试](tests/ime.py) 会发送真实按键并使用剪贴板，需要 125% 缩放、中文拼音、英文键盘布局和纯文本剪贴板，运行时请勿操作键鼠。
-- [性能测试](tests/desktop.py) 另需 psutil，在独立 Win32 桌面读取 `delivery/slint-client/b1-mini-trainer-x64.zip`。如需对比两份 Slint 原型，可用 `--compare original minimal client`，另需本地的 `delivery/gui-comparison/slint-poc.zip` 和 `delivery/slint-minimal/static.zip`。
+- [性能测试](tests/desktop.py) 另需 psutil，在独立 Win32 桌面读取 `delivery/slint-native/b1-mini-trainer-x64.zip`。如有上一版 `delivery/slint-client/b1-mini-trainer-x64.zip`，用 `--compare client native` 串行复测。如需对比两份 Slint 原型，可用 `--compare original minimal native`，另需本地的 `delivery/gui-comparison/slint-poc.zip` 和 `delivery/slint-minimal/static.zip`。
 
 ## 署名与分发
 

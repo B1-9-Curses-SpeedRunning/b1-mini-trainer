@@ -1,0 +1,114 @@
+{
+  "exe": 10646016,
+  "package": 10813638,
+  "zip": 5663593,
+  "dll": 0,
+  "runs": [
+    {
+      "responseMs": 69.85,
+      "workingSet": 41017344,
+      "private": 10694656,
+      "cpuSec": 0.15625,
+      "handles": 420,
+      "gdi": 54,
+      "user": 55
+    },
+    {
+      "responseMs": 61.57,
+      "workingSet": 40693760,
+      "private": 10874880,
+      "cpuSec": 0.046875,
+      "handles": 418,
+      "gdi": 54,
+      "user": 57
+    },
+    {
+      "responseMs": 65.14,
+      "workingSet": 40435712,
+      "private": 10571776,
+      "cpuSec": 0.0625,
+      "handles": 410,
+      "gdi": 54,
+      "user": 54
+    },
+    {
+      "responseMs": 60.89,
+      "workingSet": 40558592,
+      "private": 10735616,
+      "cpuSec": 0.078125,
+      "handles": 415,
+      "gdi": 54,
+      "user": 56
+    },
+    {
+      "responseMs": 68.63,
+      "workingSet": 40529920,
+      "private": 10850304,
+      "cpuSec": 0.109375,
+      "handles": 417,
+      "gdi": 54,
+      "user": 56
+    },
+    {
+      "responseMs": 61.04,
+      "workingSet": 40587264,
+      "private": 10768384,
+      "cpuSec": 0.09375,
+      "handles": 420,
+      "gdi": 54,
+      "user": 57
+    }
+  ],
+  "dpi": 120,
+  "size": [
+    1150,
+    650
+  ],
+  "localModules": [
+    "b1-mini-trainer.exe"
+  ],
+  "stable": 40669184,
+  "idle": {
+    "before": {
+      "workingSet": 40669184,
+      "private": 10788864,
+      "cpuSec": 0.09375,
+      "handles": 420,
+      "gdi": 52,
+      "user": 56
+    },
+    "after": {
+      "workingSet": 40669184,
+      "private": 10780672,
+      "cpuSec": 0.109375,
+      "handles": 412,
+      "gdi": 52,
+      "user": 55
+    },
+    "seconds": 20.00162409999939,
+    "cpuPercentOneCore": 0.0781
+  },
+  "minimized": {
+    "before": {
+      "workingSet": 40681472,
+      "private": 10780672,
+      "cpuSec": 0.109375,
+      "handles": 412,
+      "gdi": 52,
+      "user": 55
+    },
+    "after": {
+      "workingSet": 40706048,
+      "private": 10801152,
+      "cpuSec": 0.125,
+      "handles": 412,
+      "gdi": 52,
+      "user": 55
+    },
+    "seconds": 20.00158140000167,
+    "cpuPercentOneCore": 0.0781
+  },
+  "responseMs": 61.57,
+  "workingSet": 40558592,
+  "cleanExit": true
+}
