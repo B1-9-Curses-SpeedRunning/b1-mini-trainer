@@ -15,6 +15,6 @@
 正常退出会保存设置并还原七项标记，棍势保留最后执行值。强制结束可能留下未恢复的文件。
 使用说明页提供原版说明和 MOD 链接。侧栏“关于”可查看作者、版本和 Slint 署名。
 
-原版小风灵由尖奕制作，配套的数值显示 MOD 由宋迪开发。此包为 b1-mini-trainer 项目的 Slint 重构版，不含 MOD。
+原版小风灵由尖奕制作，后续由阿班重构，数值显示 MOD 由宋笛开发。此包为 b1-mini-trainer 项目的 Slint 重构版，不含 MOD。
 项目地址 https://github.com/B1-9-Curses-SpeedRunning/b1-mini-trainer
 licenses 目录中的许可适用于相应第三方组件，不代表原版程序或资源的再分发授权。

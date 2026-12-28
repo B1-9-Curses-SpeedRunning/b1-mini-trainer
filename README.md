@@ -33,6 +33,6 @@ python scripts/package-slint.py
 
 ## 署名与授权
 
-原版小风灵由尖奕制作，数值显示 MOD 由宋迪开发。本仓库保留 [Win32 原版](reference/)，当前客户端是 b1-mini-trainer 的 C++20 / Slint 重构版。尚未找到覆盖原版源码、图标等资源及重构版分发的明确项目许可，公开分发前须由维护者确认授权。
+原版小风灵由尖奕制作，后续由阿班重构，数值显示 MOD 由宋笛开发。本仓库保留 [Win32 原版](reference/)，当前客户端是 b1-mini-trainer 的 C++20 / Slint 重构版。尚未找到覆盖原版源码、图标等资源及重构版分发的明确项目许可，公开分发前须由维护者确认授权。
 
 Slint 1.19.1 使用 [Royalty-free 2.0](https://slint.dev/legal/royalty-free/2.0/)，侧栏“关于”内显示 AboutSlint。随包保留 [Slint 与其他第三方声明](thirdparty/slint/notices/)，其许可仅适用于相应组件。
