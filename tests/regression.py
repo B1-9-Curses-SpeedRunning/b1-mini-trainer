@@ -31,7 +31,7 @@ def compile_test(legacy):
         for directory in ['src','rules','thirdparty']:
             shutil.copytree(ROOT/directory,work/directory)
         shutil.copy(ROOT/'tests/slint-test.h', work)
-        view = work/'src/gui/view.cpp'
+        view = work/'src/view.cpp'
         code = view.read_text('utf8')
         start = code.index('        if (msg == WM_HOTKEY')
         view.write_text(code[:start] + '#include "slint-test.h"\n' + code[start:], encoding='utf8')

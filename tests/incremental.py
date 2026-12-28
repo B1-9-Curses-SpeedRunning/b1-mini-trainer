@@ -10,7 +10,7 @@ work = Path(tempfile.mkdtemp(prefix='slint incremental ', dir=root/'build'))
 for name in ('rules', 'src', 'thirdparty'):
     shutil.copytree(root/name, work/name)
 shutil.copy(root/'xmake.lua', work)
-ui = work/'src/gui/trainer-ui.slint'
+ui = work/'src/trainer-ui.slint'
 control = ui.with_name('controls.slint')
 resource = ui.with_name('test icon.svg')
 
