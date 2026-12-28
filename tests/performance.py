@@ -134,7 +134,7 @@ def minimized(source, seconds):
 
 
 def compare(name):
-    archives={'oop':'slint-oop/b1-mini-trainer-x64', 'native':'slint-native/b1-mini-trainer-x64', 'original':'gui-comparison/slint-poc',
+    archives={'final':'final-validation/b1-mini-trainer-x64', 'oop':'slint-oop/b1-mini-trainer-x64', 'native':'slint-native/b1-mini-trainer-x64', 'original':'gui-comparison/slint-poc',
               'minimal':'slint-minimal/static', 'client':'slint-client/b1-mini-trainer-x64'}
     archive=ROOT/'delivery'/(archives[name]+'.zip')
     dest=Path(tempfile.mkdtemp(prefix='小风灵-',dir=ROOT/'build'))
