@@ -12,7 +12,7 @@ __pycache__/
 
 .vscode/
 
-# Keep only the original XiaoFengling source and Win32 resources
+# Keep only the original Win32 source and resources
 /reference/*
 !/reference/*.cpp
 !/reference/*.h

@@ -180,7 +180,7 @@ def interactions(exe):
             raise AssertionError('Ctrl+Shift+F8 was not restored')
         print('External RegisterHotKey conflict rejected, original registration restored')
         # Exercise VK codes that cannot be reconstructed from Slint KeyEvent.text.
-        ini=exe.parent/'XiaoFenglingcf.ini'
+        ini=exe.parent/'b1-mini-trainer.ini'
         def stored(name):
             return windll.kernel32.GetPrivateProfileIntW('AtkBaseHotkey',name,-1,str(ini))
         for vk in (97,49,9,37,187):
@@ -231,7 +231,7 @@ def interactions(exe):
 
         p,h=launch(exe)
         time.sleep(.35)
-        ini=exe.parent/'XiaoFenglingcf.ini'
+        ini=exe.parent/'b1-mini-trainer.ini'
         sections=['AtkBase','MaxHP','SzGroup','InfHP','Gunshi','NewFeature','Xueliang']
         read=lambda section: windll.kernel32.GetPrivateProfileIntW(section+'Hotkey','Key',0,str(ini))
         assert [read(s) for s in sections]==list(range(65,72))
@@ -262,7 +262,7 @@ def interactions(exe):
 
 
 def read_only(exe):
-    ini=exe.parent/'XiaoFenglingcf.ini'
+    ini=exe.parent/'b1-mini-trainer.ini'
     ini.write_text('[State]\nFirstRun=1\n',encoding='utf-16')
     original=ini.read_bytes()
     ini.chmod(0o444)

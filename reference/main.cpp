@@ -2226,7 +2226,7 @@ void SaveAllHotkeysToConfig()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 保存_atkBase_快捷键
     wchar_t buffer[20];
@@ -2277,7 +2277,7 @@ BOOL LoadAllHotkeysFromConfig()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 加载_atkBase_快捷键
     UINT vk = GetPrivateProfileInt(L"AtkBaseHotkey", L"Key", VK_F8, iniPath);
@@ -2329,7 +2329,7 @@ void SaveAllProgramState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 保存是否是第一次运行
     WritePrivateProfileString(L"State", L"FirstRun", g_bFirstRun ? L"1" : L"0", iniPath);
@@ -2362,7 +2362,7 @@ void LoadAllProgramState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 加载是否是第一次运行
     UINT firstRun = GetPrivateProfileInt(L"State", L"FirstRun", 1, iniPath);
@@ -2387,7 +2387,7 @@ void SaveAtkBaseState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     WritePrivateProfileString(L"AtkBaseState", L"SwitchOn", g_bAtkBaseSwitchOn ? L"1" : L"0", iniPath);
 
@@ -2406,7 +2406,7 @@ void LoadAtkBaseState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 不再加载开关状态，始终保持关闭
     // UINT switchOn = GetPrivateProfileInt(L"AtkBaseState", L"SwitchOn", 0, iniPath);
@@ -2420,7 +2420,7 @@ void SaveMaxHPState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     WritePrivateProfileString(L"MaxHPState", L"SwitchOn", g_bMaxHPSwitchOn ? L"1" : L"0", iniPath);
 
@@ -2439,7 +2439,7 @@ void LoadMaxHPState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 不再加载开关状态，始终保持关闭
     //UINT switchOn = GetPrivateProfileInt(L"MaxHPState", L"SwitchOn", 0, iniPath);
@@ -2453,7 +2453,7 @@ void SaveSzGroupState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     WritePrivateProfileString(L"SzGroupState", L"SwitchOn", g_bSzGroupSwitchOn ? L"1" : L"0", iniPath);
 
@@ -2502,7 +2502,7 @@ void LoadSzGroupState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 不再加载开关状态，始终保持关闭
     //UINT switchOn = GetPrivateProfileInt(L"SzGroupState", L"SwitchOn", 0, iniPath);
@@ -2516,7 +2516,7 @@ void SaveInfHPState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     WritePrivateProfileString(L"InfHPState", L"SwitchOn", g_bInfHPSwitchOn ? L"1" : L"0", iniPath);
 }
@@ -2525,7 +2525,7 @@ void LoadInfHPState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 不再加载开关状态，始终保持关闭
     //UINT switchOn = GetPrivateProfileInt(L"InfHPState", L"SwitchOn", 0, iniPath);
@@ -2539,7 +2539,7 @@ void SaveGunshiState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboGunshi)
     {
@@ -2556,7 +2556,7 @@ void SaveGunshiState()
 //{
 //    wchar_t iniPath[MAX_PATH];
 //    wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-//    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+//    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // gunshi没有开关状态，只需要加载数字框的值
     // 状态加载在对话框初始化中处理
@@ -2567,7 +2567,7 @@ void SaveNewFeatureState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     // 新功能没有需要保存的状态
 }
 
@@ -2575,7 +2575,7 @@ void LoadNewFeatureState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     // 新功能没有需要加载的状态
 }
 
@@ -3257,7 +3257,7 @@ INT_PTR CALLBACK DialogProc(HWND hwndDlg, UINT uMsg, WPARAM wParam, LPARAM lPara
 
         wchar_t iniPath[MAX_PATH];
         wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-        wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+        wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
         // 初始化_atkBase_控件
         if (g_hComboAtkBase)
@@ -5718,7 +5718,7 @@ void LoadSavedNamesToCombo()
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 读取所有保存的名称
     wchar_t sectionNames[4096] = { 0 };
@@ -5773,7 +5773,7 @@ BOOL IsNameExistsInConfig(const wchar_t* name)
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     wchar_t existingValue[1024] = { 0 };
     GetPrivateProfileString(L"SavedValues", name, L"", existingValue, 1024, iniPath);
@@ -5860,7 +5860,7 @@ BOOL SaveCurrentValuesToConfig(const wchar_t* name)
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 获取当前所有数值的字符串
     wchar_t valueString[1024] = { 0 };
@@ -5877,7 +5877,7 @@ BOOL LoadValuesFromConfig(const wchar_t* name)
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     wchar_t valueString[1024] = { 0 };
     GetPrivateProfileString(L"SavedValues", name, L"", valueString, 1024, iniPath);
@@ -5895,7 +5895,7 @@ BOOL DeleteValuesFromConfig(const wchar_t* name)
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 写入空字符串来删除该键
     return WritePrivateProfileString(L"SavedValues", name, NULL, iniPath);
@@ -6060,7 +6060,7 @@ void LoadCustomGunshiValues()
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     // 读取自定义棍势数值
     wchar_t customValues[1024] = { 0 };
@@ -6088,7 +6088,7 @@ void SaveCustomGunshiValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_customGunshiValues.empty())
     {
@@ -6252,7 +6252,7 @@ void SaveGunshiComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboGunshi)
     {
@@ -6267,7 +6267,7 @@ void LoadGunshiComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboGunshi)
     {
@@ -6312,7 +6312,7 @@ void SaveAtkBaseComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboAtkBase)
     {
@@ -6326,7 +6326,7 @@ void LoadAtkBaseComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboAtkBase)
     {
@@ -6342,7 +6342,7 @@ void LoadCustomAtkBaseValues()
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"AtkBaseCustom", L"Values", L"", customValues, 1024, iniPath);
@@ -6367,7 +6367,7 @@ void SaveCustomAtkBaseValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_customAtkBaseValues.empty())
     {
@@ -6494,7 +6494,7 @@ void SaveMaxHPComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboMaxHP)
     {
         wchar_t currentText[256] = { 0 };
@@ -6507,7 +6507,7 @@ void LoadMaxHPComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboMaxHP)
     {
         wchar_t savedText[256] = { 0 };
@@ -6521,7 +6521,7 @@ void LoadCustomMaxHPValues()
     g_customMaxHPValues.clear();
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"MaxHPCustom", L"Values", L"", customValues, 1024, iniPath);
     if (wcslen(customValues) > 0)
@@ -6540,7 +6540,7 @@ void SaveCustomMaxHPValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_customMaxHPValues.empty())
     {
         WritePrivateProfileString(L"MaxHPCustom", L"Values", L"", iniPath);
@@ -6646,7 +6646,7 @@ void SaveSzHanComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzHan)
     {
         wchar_t currentText[256] = { 0 };
@@ -6659,7 +6659,7 @@ void LoadSzHanComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzHan)
     {
         wchar_t savedText[256] = { 0 };
@@ -6673,7 +6673,7 @@ void LoadCustomSzHanValues()
     g_customSzHanValues.clear();
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"SzHanCustom", L"Values", L"", customValues, 1024, iniPath);
     if (wcslen(customValues) > 0)
@@ -6692,7 +6692,7 @@ void SaveCustomSzHanValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_customSzHanValues.empty())
     {
         WritePrivateProfileString(L"SzHanCustom", L"Values", L"", iniPath);
@@ -6809,7 +6809,7 @@ void SaveSzHuoComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzHuo)
     {
         wchar_t currentText[256] = { 0 };
@@ -6822,7 +6822,7 @@ void LoadSzHuoComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzHuo)
     {
         wchar_t savedText[256] = { 0 };
@@ -6836,7 +6836,7 @@ void LoadCustomSzHuoValues()
     g_customSzHuoValues.clear();
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"SzHuoCustom", L"Values", L"", customValues, 1024, iniPath);
     if (wcslen(customValues) > 0)
@@ -6855,7 +6855,7 @@ void SaveCustomSzHuoValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_customSzHuoValues.empty())
     {
         WritePrivateProfileString(L"SzHuoCustom", L"Values", L"", iniPath);
@@ -6972,7 +6972,7 @@ void SaveSzDuComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzDu)
     {
         wchar_t currentText[256] = { 0 };
@@ -6985,7 +6985,7 @@ void LoadSzDuComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzDu)
     {
         wchar_t savedText[256] = { 0 };
@@ -6999,7 +6999,7 @@ void LoadCustomSzDuValues()
     g_customSzDuValues.clear();
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"SzDuCustom", L"Values", L"", customValues, 1024, iniPath);
     if (wcslen(customValues) > 0)
@@ -7018,7 +7018,7 @@ void SaveCustomSzDuValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_customSzDuValues.empty())
     {
         WritePrivateProfileString(L"SzDuCustom", L"Values", L"", iniPath);
@@ -7135,7 +7135,7 @@ void SaveSzLeiComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzLei)
     {
         wchar_t currentText[256] = { 0 };
@@ -7148,7 +7148,7 @@ void LoadSzLeiComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_hComboSzLei)
     {
         wchar_t savedText[256] = { 0 };
@@ -7162,7 +7162,7 @@ void LoadCustomSzLeiValues()
     g_customSzLeiValues.clear();
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"SzLeiCustom", L"Values", L"", customValues, 1024, iniPath);
     if (wcslen(customValues) > 0)
@@ -7181,7 +7181,7 @@ void SaveCustomSzLeiValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
     if (g_customSzLeiValues.empty())
     {
         WritePrivateProfileString(L"SzLeiCustom", L"Values", L"", iniPath);
@@ -7452,7 +7452,7 @@ void LoadCustomXueliangValues()
 
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     wchar_t customValues[1024] = { 0 };
     GetPrivateProfileString(L"XueliangCustom", L"Values", L"", customValues, 1024, iniPath);
@@ -7478,7 +7478,7 @@ void SaveCustomXueliangValues()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_customXueliangValues.empty())
     {
@@ -7556,7 +7556,7 @@ void SaveXueliangComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboXueliang)
     {
@@ -7571,7 +7571,7 @@ void LoadXueliangComboState()
 {
     wchar_t iniPath[MAX_PATH];
     wcscpy_s(iniPath, MAX_PATH, g_szExePath);
-    wcscat_s(iniPath, MAX_PATH, L"XiaoFenglingcf.ini");
+    wcscat_s(iniPath, MAX_PATH, L"b1-mini-trainer.ini");
 
     if (g_hComboXueliang)
     {

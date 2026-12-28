@@ -75,7 +75,7 @@ def measure(source, seconds):
                     click(h,70,146+52*page)
                     wait_for(lambda:ready(h,page))
                 idle=result['idle']=[]
-                ini=exe.parent/'XiaoFenglingcf.ini'
+                ini=exe.parent/'b1-mini-trainer.ini'
                 timestamp=ini.stat().st_mtime_ns
                 previous=modules(process)
                 start=time.perf_counter()

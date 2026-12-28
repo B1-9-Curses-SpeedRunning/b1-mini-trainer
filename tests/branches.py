@@ -9,7 +9,7 @@ from regression import U, launch, send, post, text, window, wait_for, read_value
 def branches(source, name):
     exe = isolate(source)
     root = exe.parent
-    ini = root/'XiaoFenglingcf.ini'
+    ini = root/'b1-mini-trainer.ini'
     result = {}
     health_pauses = []
     actions = {}
@@ -110,7 +110,7 @@ def startup_failure(source):
         post(h,16,0,0)
         assert p.wait(4)==1
         assert len([x for x in exe.parent.glob('_*') if x.is_file()])==7
-        assert not (exe.parent/'XiaoFenglingcf.ini').exists()
+        assert not (exe.parent/'b1-mini-trainer.ini').exists()
     finally:
         if p.poll() is None: p.kill()
 

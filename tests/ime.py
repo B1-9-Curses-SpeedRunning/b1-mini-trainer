@@ -110,7 +110,7 @@ def check(exe):
         click(h,786,41)
         dismiss(dialog(p,h,'成功'))
         close(p,h)
-        ini=(exe.parent/'XiaoFenglingcf.ini').read_text('mbcs')
+        ini=(exe.parent/'b1-mini-trainer.ini').read_text('mbcs')
         assert '中文输入中文8=' in ini
         print('IME candidates, two commits, select/copy/paste, replace selection, saved INI OK')
     finally:

@@ -17,7 +17,7 @@ using Numbers = std::array<Number, Profile>;
 
 class ConfigStore {
 public:
-    explicit ConfigStore(const std::filesystem::path& directory) : ini(directory / L"XiaoFenglingcf.ini") {}
+    explicit ConfigStore(const std::filesystem::path& directory) : ini(directory / L"b1-mini-trainer.ini") {}
 
     bool loadNumbers(Numbers& numbers, std::wstring& profile) const;
     void loadLast(Numbers& numbers) const;

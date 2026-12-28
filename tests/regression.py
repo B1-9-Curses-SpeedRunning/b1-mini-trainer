@@ -28,7 +28,7 @@ def compile_test(legacy):
         reference = ROOT/'reference'
         for name in ('main.cpp','resource.h'):
             (work/name).write_text((reference/name).read_text('gbk'), encoding='utf8')
-        for name in ('xiaofengling.rc','logo.ico'):
+        for name in ('b1-mini-trainer.rc','logo.ico'):
             shutil.copy(reference/name, work)
         shutil.copy(ROOT/'tests/reference.lua', work/'xmake.lua')
     else:
@@ -129,7 +129,7 @@ def set_value(h,i,v):
 def run(exe):
     p, h = launch(exe)
     folder = exe.parent
-    ini = folder/'XiaoFenglingcf.ini'
+    ini = folder/'b1-mini-trainer.ini'
     def values():
         return read_values(h)
     def edit(i,v):

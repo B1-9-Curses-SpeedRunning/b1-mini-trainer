@@ -7,7 +7,7 @@ from regression import U, send, post, text, launch, wait_for, read_values, count
 
 def mode_cases(exe):
     root=exe.parent
-    ini=root/'XiaoFenglingcf.ini'
+    ini=root/'b1-mini-trainer.ini'
     ini.write_text('[State]\nFirstRun=0\nComboCurrentText=旧档\n'
                    '[MaxHPState]\nLastNumber=0\nSwitchOn=1\n'
                    '[AtkBaseCombo]\nCurrentText=78\n[AtkBaseState]\nLastNumber=95\n'
@@ -57,7 +57,7 @@ def mode_cases(exe):
 
 def file_cases(exe):
     root=exe.parent
-    ini=root/'XiaoFenglingcf.ini'
+    ini=root/'b1-mini-trainer.ini'
     ini.write_text('[State]\nFirstRun=0\nComboCurrentText=AbC中文\n'
                    '[SavedValues]\naBc中文=,,172,,,360,1,2,3,4,100,,\n'
                    '[AtkBaseCustom]\nValues=,,+11x,-1,4294967296,,0, 9,\n',encoding='utf-16')
