@@ -1,0 +1,24 @@
+<SOUI title="SOUI4 · 控件体验" width="480" height="292" wndType="appMain" resizable="0" translucent="0">
+  <root colorBkgnd="#f5f7fa" colorText="#24394b" font="face:Microsoft YaHei UI,size:15dp">
+    <caption pos="0,0,-0,32dp" colorBkgnd="#e4ecf5">
+      <text pos="14dp,0,-48dp,-0" valign="middle">SOUI4 · 控件体验</text>
+      <button name="close" pos="-40dp,3dp,-6dp,-3dp">×</button>
+    </caption>
+    <text pos="24dp,48dp,-130dp,80dp" valign="middle" font="size:20dp,bold:1" colorText="#174d80">常用值测试</text>
+    <toggle name="active" pos="394dp,55dp,@18dp,@18dp" skin="_skin.sys.checkbox" checked="1"/>
+    <text pos="420dp,48dp,-8dp,80dp" valign="middle">启用</text>
+    <text pos="24dp,94dp,76dp,128dp" valign="middle">文本</text>
+    <edit name="note" pos="82dp,94dp,-24dp,128dp" colorBkgnd="#ffffff" inset="8dp,0,8dp,0" valign="middle">中文编辑测试</edit>
+    <text pos="24dp,144dp,76dp,178dp" valign="middle">数值</text>
+    <combobox name="value" pos="82dp,144dp,-194dp,178dp" dropDown="0" dropHeight="146dp" curSel="1" colorBkgnd="#ffffff">
+      <dropdownStyle><root colorBkgnd="#ffffff"/></dropdownStyle>
+      <liststyle itemHeight="30dp" colorItemBkgnd="#ffffff" colorItemSelBkgnd="#174d80" colorSelText="#ffffff"/>
+      <editstyle inset="8dp,0,4dp,0" margin="0" valign="middle" colorBkgnd="#ffffff"/>
+      <items><item text="50"/><item text="100"/><item text="200"/></items>
+    </combobox>
+    <button name="add" pos="-184dp,144dp,-109dp,178dp">添加</button>
+    <button name="remove" pos="-99dp,144dp,-24dp,178dp">删除</button>
+    <button name="read" pos="24dp,194dp,-24dp,228dp" colorText="#174d80">读取状态</button>
+    <text name="result" pos="24dp,240dp,-24dp,272dp" valign="middle" colorText="#34516c">输入新值后添加，或选择已有值删除。</text>
+  </root>
+</SOUI>
