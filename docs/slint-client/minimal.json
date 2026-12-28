@@ -1,0 +1,114 @@
+{
+  "exe": 9909248,
+  "package": 9909248,
+  "zip": 5292966,
+  "dll": 0,
+  "runs": [
+    {
+      "responseMs": 67.25,
+      "workingSet": 37302272,
+      "private": 7524352,
+      "cpuSec": 0.09375,
+      "handles": 425,
+      "gdi": 48,
+      "user": 54
+    },
+    {
+      "responseMs": 56.18,
+      "workingSet": 36892672,
+      "private": 7491584,
+      "cpuSec": 0.125,
+      "handles": 420,
+      "gdi": 48,
+      "user": 55
+    },
+    {
+      "responseMs": 69.72,
+      "workingSet": 36913152,
+      "private": 7561216,
+      "cpuSec": 0.140625,
+      "handles": 414,
+      "gdi": 48,
+      "user": 53
+    },
+    {
+      "responseMs": 73.99,
+      "workingSet": 36917248,
+      "private": 7561216,
+      "cpuSec": 0.21875,
+      "handles": 417,
+      "gdi": 48,
+      "user": 54
+    },
+    {
+      "responseMs": 87.59,
+      "workingSet": 36917248,
+      "private": 7540736,
+      "cpuSec": 0.09375,
+      "handles": 416,
+      "gdi": 48,
+      "user": 53
+    },
+    {
+      "responseMs": 50.63,
+      "workingSet": 36835328,
+      "private": 7471104,
+      "cpuSec": 0.078125,
+      "handles": 416,
+      "gdi": 48,
+      "user": 53
+    }
+  ],
+  "dpi": 120,
+  "size": [
+    600,
+    325
+  ],
+  "localModules": [
+    "slint-poc.exe"
+  ],
+  "stable": 36900864,
+  "idle": {
+    "before": {
+      "workingSet": 36900864,
+      "private": 7471104,
+      "cpuSec": 0.078125,
+      "handles": 416,
+      "gdi": 46,
+      "user": 52
+    },
+    "after": {
+      "workingSet": 36913152,
+      "private": 7479296,
+      "cpuSec": 0.078125,
+      "handles": 410,
+      "gdi": 46,
+      "user": 51
+    },
+    "seconds": 20.001248999999916,
+    "cpuPercentOneCore": 0.0
+  },
+  "minimized": {
+    "before": {
+      "workingSet": 36913152,
+      "private": 7479296,
+      "cpuSec": 0.078125,
+      "handles": 410,
+      "gdi": 46,
+      "user": 51
+    },
+    "after": {
+      "workingSet": 36933632,
+      "private": 7499776,
+      "cpuSec": 0.078125,
+      "handles": 410,
+      "gdi": 46,
+      "user": 51
+    },
+    "seconds": 20.001623899999686,
+    "cpuPercentOneCore": 0.0
+  },
+  "responseMs": 69.72,
+  "workingSet": 36913152,
+  "cleanExit": true
+}

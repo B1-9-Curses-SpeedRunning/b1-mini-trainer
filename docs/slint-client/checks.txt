@@ -1,0 +1,32 @@
+tests/regression.py
+MATCH 19 snapshots 136 move/key events
+
+tests/compatibility.py
+Extra legacy samples match, including fallback, partial failures, multiple markers and abnormal exit
+No MOD actions during initialization or seven WM_HOTKEY messages during recording
+Slint clicks matched 40 events, all seven controls
+Profile name focus/select, save, switch, restart, delete OK
+All 8 Slint editors, number/length limits, Tab/Enter, dropdown arrows, add/delete OK
+
+tests/gui.py
+scale 1.25 OS dpi 120 client (1150, 650)
+scale 1.0 OS dpi 120 client (920, 520)
+scale 1.5 OS dpi 120 client (1380, 780)
+scale 2.0 OS dpi 120 client (1840, 1040)
+External RegisterHotKey conflict rejected, original registration restored
+7 hotkeys recorded, reserved and duplicate rejected, Esc OK
+Minimize, duplicate launch, restore, caption hit-test, move, Alt+F4 OK
+Seven hotkeys restarted and reset OK
+
+tests/ime.py
+IME result 中文输入
+IME candidates, two commits, select/copy/paste, replace selection, saved INI OK
+
+xmake -j 8
+first slint-compiler 1 view.cpp True
+noop slint-compiler 0 view.cpp False
+imported control slint-compiler 1 view.cpp True
+embedded SVG slint-compiler 1 view.cpp True
+main slint slint-compiler 1 view.cpp True
+controller only slint-compiler 0 view.cpp False
+noop again slint-compiler 0 view.cpp False
