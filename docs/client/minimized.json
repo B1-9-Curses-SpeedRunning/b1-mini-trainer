@@ -1,0 +1,72 @@
+{
+  "samples": [
+    {
+      "seconds": 0.003,
+      "workingSet": 41877504,
+      "private": 18579456,
+      "cpuSec": 0.09375,
+      "handles": 303,
+      "gdi": 41,
+      "user": 109
+    },
+    {
+      "seconds": 30.005,
+      "workingSet": 50040832,
+      "private": 20447232,
+      "cpuSec": 0.140625,
+      "handles": 383,
+      "gdi": 51,
+      "user": 117
+    },
+    {
+      "seconds": 60.006,
+      "workingSet": 50012160,
+      "private": 20365312,
+      "cpuSec": 0.140625,
+      "handles": 373,
+      "gdi": 51,
+      "user": 116
+    },
+    {
+      "seconds": 90.006,
+      "workingSet": 49995776,
+      "private": 20336640,
+      "cpuSec": 0.140625,
+      "handles": 375,
+      "gdi": 51,
+      "user": 116
+    },
+    {
+      "seconds": 120.001,
+      "workingSet": 49995776,
+      "private": 20336640,
+      "cpuSec": 0.15625,
+      "handles": 375,
+      "gdi": 51,
+      "user": 116
+    }
+  ],
+  "addedModules": [
+    "BCP47Langs.dll",
+    "CoreMessaging.dll",
+    "CoreUIComponents.dll",
+    "DWrite.dll",
+    "DXCore.dll",
+    "Microsoft.Internal.WarpPal.dll",
+    "UIAnimation.dll",
+    "Windows.UI.Core.TextInput.dll",
+    "cfgmgr32.dll",
+    "d3d10warp.dll",
+    "d3d11.dll",
+    "dcomp.dll",
+    "directxdatabasehelper.dll",
+    "dxgi.dll",
+    "powrprof.dll",
+    "twinapi.appcore.dll",
+    "umpdc.dll",
+    "windows.storage.dll",
+    "windowsudk.shellcommon.dll"
+  ],
+  "cleanExit": true,
+  "cpuPercentOneCore": 0.0521
+}
