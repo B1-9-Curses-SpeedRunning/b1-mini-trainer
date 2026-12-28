@@ -1,0 +1,65 @@
+name: Windows Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  package:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: windows-2022
+    timeout-minutes: 90
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/windows
+      - name: Verify EXE and build portable ZIP
+        run: python scripts/package-slint.py --tag "$env:TAG"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: portable
+          path: |
+            delivery/b1-mini-trainer-v*-windows-x64.zip
+            delivery/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  upload:
+    needs: package
+    runs-on: windows-2022
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: portable
+      - name: Check digest and attach to the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ github.event.release.id }}
+        run: |
+          if ($env:TAG -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw 'Invalid release tag' }
+          $zip = "b1-mini-trainer-$env:TAG-windows-x64.zip"
+          $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ((Get-Content -Raw SHA256SUMS.txt).TrimEnd() -cne "$hash  $zip") { throw 'Checksum mismatch' }
+          $release = gh release view "$env:TAG" --json databaseId,assets,isImmutable | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $release.databaseId -ne $env:RELEASE_ID -or $release.isImmutable) {
+            throw 'Release missing, replaced or immutable'
+          }
+          if ($release.assets.name -contains $zip -or $release.assets.name -contains 'SHA256SUMS.txt') {
+            throw 'Asset name already exists. Review the existing files before retrying.'
+          }
+          gh release upload "$env:TAG" "$zip" SHA256SUMS.txt

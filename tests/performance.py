@@ -134,13 +134,17 @@ def minimized(source, seconds):
 
 
 def compare(name):
-    archives={'final':'final-validation/b1-mini-trainer-x64', 'oop':'slint-oop/b1-mini-trainer-x64', 'native':'slint-native/b1-mini-trainer-x64', 'original':'gui-comparison/slint-poc',
-              'minimal':'slint-minimal/static', 'client':'slint-client/b1-mini-trainer-x64'}
-    archive=ROOT/'delivery'/(archives[name]+'.zip')
+    if name == 'final':
+        archive, = (ROOT/'delivery').glob('b1-mini-trainer-v*-windows-x64.zip')
+    else:
+        archives={'oop':'slint-oop/b1-mini-trainer-x64', 'native':'slint-native/b1-mini-trainer-x64',
+                  'original':'gui-comparison/slint-poc', 'minimal':'slint-minimal/static',
+                  'client':'slint-client/b1-mini-trainer-x64'}
+        archive=ROOT/'delivery'/(archives[name]+'.zip')
     dest=Path(tempfile.mkdtemp(prefix='小风灵-',dir=ROOT/'build'))
     with zipfile.ZipFile(archive) as z:
         z.extractall(dest)
-    exe=next(dest.glob('*.exe'))
+    exe=next(dest.rglob('*.exe'))
     result=dict(exe=exe.stat().st_size,package=sum(f.stat().st_size for f in dest.rglob('*') if f.is_file()),
                 zip=archive.stat().st_size,dll=len(list(dest.rglob('*.dll'))),runs=[])
     env=dict(os.environ,PATH=os.environ['SystemRoot']+r'\System32')

@@ -1,36 +1,70 @@
-"""Package just the release executable, attribution files and usage notes."""
-from pathlib import Path
+"""Validate the Windows Release executable and build the portable distribution."""
+import argparse
 import hashlib
-import json
+from pathlib import Path
+import re
 import shutil
-import sys
+import struct
+import subprocess
 import zipfile
 
 root = Path(__file__).resolve().parents[1]
-delivery = Path(sys.argv[1]) if len(sys.argv)>1 else root/'delivery/final-validation'
-package = delivery/'b1-mini-trainer-x64'
-archive = package.with_suffix('.zip')
-binary = root/'build/slint/windows/x64/release/b1-mini-trainer.exe'
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', nargs='?', type=Path, default=root/'delivery')
+parser.add_argument('--tag', help='Require the published tag to match v<project version>')
+args = parser.parse_args()
+
+version = re.search(r'^set_version\("(\d+\.\d+\.\d+)"\)', (root/'xmake.lua').read_text('utf8'), re.M)[1]
+tag = 'v' + version
+if args.tag is not None and args.tag != tag:
+    raise SystemExit(f'Expected release tag {tag}, got {args.tag!r}')
+
+name = 'b1-mini-trainer'
+binary = root/f'build/slint/windows/x64/release/{name}.exe'
 data = binary.read_bytes()
-if b'keybd_event' not in data or 'actions.txt'.encode('utf-16le') in data:
-    raise SystemExit('Expected a production Release build')
-if package.exists() or archive.exists():
+pe = struct.unpack_from('<I', data, 0x3c)[0]
+if (data[:2] != b'MZ' or data[pe:pe+6] != b'PE\0\0\x64\x86'
+        or b'keybd_event' not in data or 'actions.txt'.encode('utf-16le') in data):
+    raise SystemExit('Expected a production Windows x64 executable')
+versions = subprocess.check_output([
+    'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
+    '$v = (Get-Item -LiteralPath .\\b1-mini-trainer.exe).VersionInfo; '
+    '$v.ProductVersion; $v.FileVersion; $v.OriginalFilename'
+], cwd=binary.parent, text=True).splitlines()
+if versions != [version, version + '.0', binary.name]:
+    raise SystemExit(f'Unexpected EXE metadata for {tag}: {versions}')
+
+usage = root/'scripts/体验说明.txt'
+if not usage.read_text('utf8').splitlines()[0].startswith(f'小风灵 {tag} '):
+    raise SystemExit(f'Update {usage.name} for {tag}')
+sources = {binary.name: binary, usage.name: usage}
+for notice in ('CC-BY-ND-4.0.txt', 'LicenseRef-Slint-Royalty-free-2.0.md',
+               'OFL-1.1-RFN.txt', 'THIRDPARTY.md'):
+    sources['licenses/' + notice] = root/'thirdparty/slint/notices'/notice
+for source in sources.values():
+    if not source.is_file() or not source.stat().st_size:
+        raise SystemExit(f'Missing or empty file: {source}')
+
+package = args.output/name
+archive = args.output/f'{name}-{tag}-windows-x64.zip'
+checksum = args.output/'SHA256SUMS.txt'
+if any(path.exists() for path in (package, archive, checksum)):
     raise SystemExit('Output exists. Specify a new delivery directory.')
 
 package.mkdir(parents=True)
-shutil.copy2(binary,package)
-shutil.copytree(root/'thirdparty/slint/notices',package/'licenses')
-shutil.copy2(root/'scripts/体验说明.txt',package)
-files = {p.relative_to(package).as_posix():p for p in package.rglob('*') if p.is_file()}
-with zipfile.ZipFile(archive,'x',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
-    for name in sorted(files):
-        z.write(files[name],name)
+(package/'licenses').mkdir()
+with zipfile.ZipFile(archive, 'x', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    for member, source in sources.items():
+        dest = package/member
+        shutil.copyfile(source, dest)
+        z.write(dest, f'{name}/{member}')
 with zipfile.ZipFile(archive) as z:
-    assert set(z.namelist()) == set(files)
-    for name,p in files.items():
-        assert z.read(name) == p.read_bytes()
-files[archive.name] = archive
-manifest = {name:dict(bytes=p.stat().st_size,sha256=hashlib.sha256(p.read_bytes()).hexdigest())
-            for name,p in files.items()}
-(delivery/'package.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf8')
-print(package,archive,manifest[binary.name])
+    if z.namelist() != [f'{name}/{member}' for member in sources]:
+        raise SystemExit('Unexpected archive contents')
+    for member, source in sources.items():
+        if z.read(f'{name}/{member}') != source.read_bytes():
+            raise SystemExit(f'Archive verification failed: {member}')
+
+digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+checksum.write_text(f'{digest}  {archive.name}\n', encoding='ascii', newline='\n')
+print(package, archive, digest, sep='\n')
