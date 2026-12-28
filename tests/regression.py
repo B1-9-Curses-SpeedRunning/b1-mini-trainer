@@ -42,7 +42,7 @@ def compile_test(legacy):
     if not legacy:
         contents = 'add_defines("B1_RECORDER")\n'+contents
     project.write_text('add_includedirs(".")\nadd_cxxflags("/FItrace.h", {force=true})\n'+contents,encoding='utf-8')
-    for args in [['f','-p','windows','-a','x64','-m','release','--vs=2019'],[]]:
+    for args in [['f','-y','-p','windows','-a','x64','-m','release'],[]]:
         subprocess.run(['xmake',*args,'-P','.'],cwd=work,check=True)
     exe = next(work.rglob(EXE))
     data = exe.read_bytes()
@@ -127,9 +127,13 @@ def set_value(h,i,v):
 
 
 def run(exe):
-    p, h = launch(exe)
     folder = exe.parent
     ini = folder/'b1-mini-trainer.ini'
+    # Win32 creates ANSI profiles by default. Preserve Chinese names on English runners.
+    encoding = 'mbcs' if windll.kernel32.GetACP() == 936 else 'utf-16'
+    if encoding == 'utf-16':
+        ini.write_text('', encoding=encoding)
+    p, h = launch(exe)
     def values():
         return read_values(h)
     def edit(i,v):
@@ -167,7 +171,7 @@ def run(exe):
         assert p.wait(5)==0
     def snapshot():
         config = configparser.RawConfigParser()
-        config.read(ini, encoding='mbcs')
+        config.read(ini, encoding=encoding)
         return {s:dict(config[s]) for s in config.sections()}
     try:
         results = {'first':values(), 'created':markers()}

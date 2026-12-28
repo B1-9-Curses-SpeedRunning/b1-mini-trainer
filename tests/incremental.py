@@ -32,7 +32,7 @@ def build(name, regenerate):
 svg('blue')
 ui.write_text(ui.read_text('utf8').replace('"window.png"', '"test icon.svg"', 1),
               encoding='utf8')
-subprocess.run(['xmake','f','-y','-P','.','-p','windows','-a','x64','-m','release','--vs=2019'],cwd=work,check=True)
+subprocess.run(['xmake','f','-y','-P','.','-p','windows','-a','x64','-m','release'],cwd=work,check=True)
 first = build('first',True)
 assert build('noop',False) == first
 control.write_text(control.read_text('utf8').replace('#6854cb','#734fcc'),encoding='utf8')
